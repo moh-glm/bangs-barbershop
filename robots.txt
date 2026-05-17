@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /bangs-admin.html
+
+# Remplace bangs-dz.com par ton URL Vercel si tu n'as pas encore de domaine
+Sitemap: https://bangs-dz.com/sitemap.xml
