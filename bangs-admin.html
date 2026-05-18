@@ -431,6 +431,25 @@ body {
 .tv-card-service { font-size:.65rem; color:rgba(0,0,0,0.5); margin-top:.15rem; }
 .tv-refresh-bar { height:3px; background:rgba(0,0,0,0.08); margin-top:.5rem; }
 .tv-refresh-progress { height:100%; background:#222222; transition: width 30s linear; width:0%; }
+.tv-tabs { display:flex; gap:.5rem; padding:0 1rem .6rem; flex-shrink:0; }
+.tv-tab {
+  padding:.45rem 1rem; border:1px solid #93c5fd; background:#dbeafe; color:#0f172a;
+  font-family:'DM Sans',sans-serif; font-size:.75rem; font-weight:600; cursor:pointer; letter-spacing:.05em;
+}
+.tv-tab.active { background:#111111; color:#fff; border-color:#111; }
+.tv-filters {
+  display:none; flex-shrink:0; padding:0 1rem .6rem; gap:.5rem; flex-wrap:wrap; align-items:center;
+  background:#dbeafe; border:1px solid #93c5fd; margin:0 1rem .6rem;
+}
+.tv-filters.open { display:flex; }
+.tv-filters .form-input { font-size:.75rem; padding:.45rem .6rem; min-width:0; }
+.tv-filters input[type="date"] { width:130px; }
+.tv-filters select { width:120px; }
+.tv-filters input[type="text"] { flex:1; min-width:140px; }
+.tv-panel { flex:1; display:flex; flex-direction:column; min-height:0; overflow:hidden; }
+.tv-panel.hidden { display:none; }
+.tv-hist-panel { flex:1; overflow:auto; border:1px solid #60a5fa; background:#fff; padding:.6rem; min-height:0; }
+#tv-hist-panel { padding:0 1rem .5rem; }
 .cal-day.blocked { background:rgba(255,80,80,0.08); color:#ff8080 !important; cursor:not-allowed; border-color:rgba(255,80,80,0.2); }
 
 @keyframes fadeUp { from { opacity:0; transform:translateY(15px); } to { opacity:1; transform:translateY(0); } }
@@ -863,30 +882,6 @@ body {
       <button id="btn-add-credit" style="background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);color:#34d399;padding:.9rem;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.8rem;font-weight:600">+ Ajouter crédit</button>
       <div id="credits-list" style="display:flex;flex-direction:column;gap:.5rem"></div>
     </div>
-
-    <!-- Historique -->
-    <div style="padding:.8rem 1.5rem;font-size:.6rem;letter-spacing:.3em;color:#f59e0b;text-transform:uppercase;margin-top:.5rem">📋 Historique complet</div>
-    <div style="padding:0 1.5rem .5rem;display:flex;flex-direction:column;gap:.7rem">
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.7rem">
-        <input class="form-input" id="hist-date-from" type="date" style="font-size:.8rem">
-        <input class="form-input" id="hist-date-to" type="date" style="font-size:.8rem">
-      </div>
-      <input class="form-input" id="hist-search" type="text" placeholder="Nom ou numéro téléphone..." style="font-size:.8rem">
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.7rem">
-        <select class="form-input" id="hist-barber" style="font-size:.8rem">
-          <option value="">Tous les coiffeurs</option>
-        </select>
-        <select class="form-input" id="hist-status" style="font-size:.8rem">
-          <option value="">Tous les statuts</option>
-          <option value="confirmed">Confirmé</option>
-          <option value="done">Terminé</option>
-          <option value="cancelled">Annulé</option>
-        </select>
-      </div>
-      <button id="btn-hist-search" style="background:#111111;border:none;color:#ffffff;padding:.9rem;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.8rem;font-weight:600">🔍 Rechercher</button>
-      <div id="hist-summary" style="font-size:.75rem;color:rgba(0,0,0,0.4)"></div>
-      <div id="hist-list" style="display:flex;flex-direction:column;gap:.5rem"></div>
-    </div>
   </div>
 </div>
 
@@ -1022,8 +1017,31 @@ body {
       <button onclick="closeTVMode()" style="background:none;border:1px solid rgba(255,100,100,0.3);color:#ff8080;padding:.5rem 1rem;cursor:pointer;font-size:.75rem">✕ Fermer</button>
     </div>
   </div>
-  <div class="tv-grid" id="tv-grid"></div>
-  <div class="tv-refresh-bar"><div class="tv-refresh-progress" id="tv-progress"></div></div>
+  <div class="tv-tabs">
+    <button type="button" class="tv-tab active" id="tv-tab-today">📺 Aujourd'hui</button>
+    <button type="button" class="tv-tab" id="tv-tab-hist">📋 Historique</button>
+  </div>
+  <div class="tv-filters" id="tv-filters">
+    <input class="form-input" id="hist-date-from" type="date" title="Du">
+    <input class="form-input" id="hist-date-to" type="date" title="Au">
+    <select class="form-input" id="hist-barber"><option value="">Tous coiffeurs</option></select>
+    <select class="form-input" id="hist-status">
+      <option value="">Tous statuts</option>
+      <option value="confirmed">Confirmé</option>
+      <option value="done">Terminé</option>
+      <option value="cancelled">Annulé</option>
+    </select>
+    <input class="form-input" id="hist-search" type="text" placeholder="Nom ou téléphone...">
+    <button type="button" id="btn-hist-search" style="background:#111;border:none;color:#fff;padding:.45rem .9rem;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.75rem;font-weight:600;white-space:nowrap">🔍 Rechercher</button>
+  </div>
+  <div class="tv-panel" id="tv-today-panel">
+    <div class="tv-grid" id="tv-grid"></div>
+    <div class="tv-refresh-bar"><div class="tv-refresh-progress" id="tv-progress"></div></div>
+  </div>
+  <div class="tv-panel hidden" id="tv-hist-panel">
+    <div id="hist-summary" style="font-size:.8rem;color:rgba(0,0,0,0.5);margin-bottom:.5rem;flex-shrink:0"></div>
+    <div class="tv-hist-panel" id="hist-list"></div>
+  </div>
 </div>
 
 <!-- BOTTOM NAV -->
@@ -2131,6 +2149,7 @@ async function loadHistorique() {
   const search = document.getElementById('hist-search').value.trim().toLowerCase();
   const list = document.getElementById('hist-list');
   const summary = document.getElementById('hist-summary');
+  if (!list || !summary) return;
 
   list.innerHTML = '<div style="font-size:.75rem;color:rgba(0,0,0,0.3);text-align:center;padding:.5rem">Chargement...</div>';
 
@@ -2913,12 +2932,6 @@ document.getElementById('btn-admin-login').addEventListener('click', () => {
     db.from('reservations').select('*', {count:'exact', head:true}).neq('status','cancelled').then(({count}) => {
       document.getElementById('stat-total').textContent = count || 0;
     });
-    // Default history dates: last 30 days
-    const t = getToday();
-    const from = new Date(); from.setDate(from.getDate()-30);
-    const fromStr = (() => { const y=from.getFullYear(),m=String(from.getMonth()+1).padStart(2,'0'),d=String(from.getDate()).padStart(2,'0'); return `${y}-${m}-${d}`; })();
-    document.getElementById('hist-date-from').value = fromStr;
-    document.getElementById('hist-date-to').value = t;
   } else {
     document.getElementById('admin-error').style.display = 'block';
   }
@@ -2942,16 +2955,47 @@ async function cancelBooking(id) {
 
 // ── TV MODE ──
 let tvInterval = null;
+let tvView = 'today';
+
+function initTvHistDefaults() {
+  const fromEl = document.getElementById('hist-date-from');
+  const toEl = document.getElementById('hist-date-to');
+  if (!fromEl || !toEl || fromEl.value) return;
+  const t = getToday();
+  const from = new Date();
+  from.setDate(from.getDate() - 30);
+  const y = from.getFullYear(), m = String(from.getMonth() + 1).padStart(2, '0'), d = String(from.getDate()).padStart(2, '0');
+  fromEl.value = `${y}-${m}-${d}`;
+  toEl.value = t;
+}
+
+function switchTVView(view) {
+  tvView = view;
+  document.getElementById('tv-tab-today').classList.toggle('active', view === 'today');
+  document.getElementById('tv-tab-hist').classList.toggle('active', view === 'history');
+  document.getElementById('tv-filters').classList.toggle('open', view === 'history');
+  document.getElementById('tv-today-panel').classList.toggle('hidden', view !== 'today');
+  document.getElementById('tv-hist-panel').classList.toggle('hidden', view !== 'history');
+  if (view === 'today') {
+    renderTVMode();
+    startTVRefresh();
+  } else {
+    if (tvInterval) clearInterval(tvInterval);
+    initTvHistDefaults();
+    populateAdminSelects();
+    loadHistorique();
+  }
+}
 
 function openTVMode() {
   document.getElementById('tv-mode').classList.add('active');
-  renderTVMode();
-  startTVRefresh();
+  switchTVView('today');
 }
 
 function closeTVMode() {
   document.getElementById('tv-mode').classList.remove('active');
-  if(tvInterval) clearInterval(tvInterval);
+  if (tvInterval) clearInterval(tvInterval);
+  tvView = 'today';
 }
 
 function startTVRefresh() {
@@ -2961,6 +3005,7 @@ function startTVRefresh() {
   bar.style.width = '0%';
   setTimeout(() => { bar.style.width = '100%'; }, 100);
   tvInterval = setInterval(() => {
+    if (tvView !== 'today') return;
     renderTVMode();
     bar.style.transition = 'none';
     bar.style.width = '0%';
@@ -2969,6 +3014,7 @@ function startTVRefresh() {
 }
 
 async function renderTVMode() {
+  if (tvView !== 'today') return;
   const now = new Date();
   document.getElementById('tv-clock').textContent = now.toLocaleTimeString('fr-FR', {hour:'2-digit',minute:'2-digit'});
   document.getElementById('tv-date').textContent = now.toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'});
@@ -3051,7 +3097,7 @@ async function renderTVMode() {
   grid.innerHTML = `
     <!-- History bar -->
     <div style="background:#93c5fd;color:#0f172a;padding:.5rem 1rem;display:flex;gap:1.5rem;font-size:.7rem;align-items:center;border-bottom:1px solid #60a5fa">
-      <span style="font-weight:600;letter-spacing:.1em">HISTORIQUE</span>
+      <span style="font-weight:600;letter-spacing:.1em">AUJOURD'HUI</span>
       <span>✓ Terminés: <strong>${totalDone}</strong></span>
       <span>⚡ En cours: <strong>${totalCalling}</strong></span>
       <span>📅 En attente: <strong>${totalConfirmed}</strong></span>
@@ -3069,6 +3115,8 @@ async function renderTVMode() {
 }
 
 document.getElementById('btn-tv-mode').addEventListener('click', openTVMode);
+document.getElementById('tv-tab-today').addEventListener('click', () => switchTVView('today'));
+document.getElementById('tv-tab-hist').addEventListener('click', () => switchTVView('history'));
 
 // Update TV clock every minute
 setInterval(() => {
