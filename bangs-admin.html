@@ -1024,14 +1024,7 @@ body {
   <div class="tv-filters" id="tv-filters">
     <input class="form-input" id="hist-date-from" type="date" title="Du">
     <input class="form-input" id="hist-date-to" type="date" title="Au">
-    <select class="form-input" id="hist-barber"><option value="">Tous coiffeurs</option></select>
-    <select class="form-input" id="hist-status">
-      <option value="">Tous statuts</option>
-      <option value="confirmed">Confirmé</option>
-      <option value="done">Terminé</option>
-      <option value="cancelled">Annulé</option>
-    </select>
-    <input class="form-input" id="hist-search" type="text" placeholder="Nom ou téléphone...">
+    <input class="form-input" id="hist-search" type="text" placeholder="Nom, prénom ou téléphone...">
     <button type="button" id="btn-hist-search" style="background:#111;border:none;color:#fff;padding:.45rem .9rem;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.75rem;font-weight:600;white-space:nowrap">🔍 Rechercher</button>
   </div>
   <div class="tv-panel" id="tv-today-panel">
@@ -1040,7 +1033,7 @@ body {
   </div>
   <div class="tv-panel hidden" id="tv-hist-panel">
     <div id="hist-summary" style="font-size:.8rem;color:rgba(0,0,0,0.5);margin-bottom:.5rem;flex-shrink:0"></div>
-    <div class="tv-hist-panel" id="hist-list"></div>
+    <div class="tv-grid" id="tv-grid-hist"></div>
   </div>
 </div>
 
@@ -2058,7 +2051,7 @@ function populateAdminSelects() {
   const barberOptions = BARBERS.map(b => `<option value="${b.name}">${b.name}</option>`).join('');
   const serviceOptions = SERVICES.map(s => `<option value="${s.name}">${s.name}</option>`).join('');
   
-  ['conge-barber', 'ch-barber', 'hist-barber', 'credit-barber'].forEach(id => {
+  ['conge-barber', 'ch-barber', 'credit-barber'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.innerHTML = `<option value="">Tous les coiffeurs</option>${barberOptions}`;
   });
@@ -2140,162 +2133,176 @@ document.getElementById('btn-add-credit').addEventListener('click', async () => 
   loadCredits();
 });
 
-// ── HISTORIQUE ──
-async function loadHistorique() {
-  const from = document.getElementById('hist-date-from').value;
-  const to = document.getElementById('hist-date-to').value;
-  const barber = document.getElementById('hist-barber').value;
-  const status = document.getElementById('hist-status').value;
-  const search = document.getElementById('hist-search').value.trim().toLowerCase();
-  const list = document.getElementById('hist-list');
+// ── HISTORIQUE (grille TV) ──
+function buildTVGridSection(all, opts) {
+  const dateStr = opts.dateStr || getToday();
+  const isToday = opts.isToday === true;
+  const nowHHMM = opts.nowHHMM || null;
+  const title = opts.title || "AUJOURD'HUI";
+  const isPastDay = dateStr < getToday();
+
+  const colHeaders = BARBERS.map(b => `
+    <div style="flex:1;text-align:center;padding:.5rem .3rem;border-left:1px solid #93c5fd;background:#bfdbfe">
+      ${b.photo
+        ? `<img src="${b.photo}" style="width:52px;height:52px;border-radius:50%;object-fit:cover;display:block;margin:0 auto .3rem;border:2px solid #60a5fa">`
+        : `<div style="font-size:1.4rem">${b.emoji}</div>`}
+      <div style="font-family:'Playfair Display',serif;font-size:.95rem;font-weight:600;color:#0f172a">${b.name}</div>
+    </div>
+  `).join('');
+
+  const rows = ALL_SLOTS.map(slot => {
+    const isPast = isPastDay || (isToday && nowHHMM && slot < nowHHMM);
+    const isCurrent = isToday && nowHHMM && slot === ALL_SLOTS.find(s => s >= nowHHMM);
+
+    const cells = BARBERS.map(b => {
+      const rdvs = all.filter(r => r.barber === b.name && (r.reservation_time || '').slice(0, 5) === slot);
+      const rdv = rdvs.find(r => r.status === 'calling')
+        || rdvs.find(r => r.status === 'confirmed')
+        || rdvs.find(r => r.status === 'done')
+        || rdvs.find(r => r.status === 'cancelled')
+        || rdvs[0];
+      const isCalling = rdv?.status === 'calling';
+      const isDone = rdv?.status === 'done';
+      const isCancelled = rdv?.status === 'cancelled';
+      const isArchived = rdv?.status === 'archived';
+      const showRdv = rdv;
+      const tvPrice = showRdv && !isCancelled ? getTotalPriceTextFromReservationService(rdv.service) : '';
+
+      let bg = '#dbeafe';
+      if (isCalling) bg = '#111111';
+      else if (isCancelled) bg = '#fee2e2';
+      else if (isDone || isArchived) bg = '#e0f2fe';
+      else if (isPast) bg = '#e0f2fe';
+
+      return `
+        <div style="flex:1;border-left:1px solid var(--border);padding:.3rem .5rem;min-height:44px;background:${bg}">
+          ${showRdv ? `
+            <div style="font-size:.75rem;font-weight:700;color:${isCalling ? '#ffffff' : isCancelled ? '#c62828' : (isDone || isArchived) ? 'rgba(0,0,0,0.3)' : '#111'};${(isDone || isArchived) ? 'text-decoration:line-through' : ''}">#${rdv.daily_ticket || rdv.id} ${rdv.client_name}</div>
+            <div style="font-size:.6rem;color:${isCalling ? 'rgba(255,255,255,0.6)' : 'rgba(0,0,0,0.35)'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${rdv.service || ''}</div>
+            ${!isCancelled ? `<div style="font-size:.58rem;font-weight:600;color:${isCalling ? '#fef08a' : '#0f172a'};margin-top:.12rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">💰 ${tvPrice}</div>` : ''}
+            ${isDone ? `<div style="font-size:.55rem;color:#34d399;margin-top:.1rem">✓ Terminé</div>` : ''}
+            ${isCancelled ? `<div style="font-size:.55rem;color:#ff8080;margin-top:.1rem">✗ Annulé</div>` : ''}
+            ${isArchived ? `<div style="font-size:.55rem;color:#aaa;margin-top:.1rem">🗂 Vidé</div>` : ''}
+          ` : ''}
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <div style="display:flex;border-bottom:1px solid var(--border);background:${isCurrent ? 'rgba(0,0,0,0.05)' : isPast ? 'rgba(0,0,0,0.015)' : 'transparent'}">
+        <div style="width:52px;flex-shrink:0;padding:.3rem .4rem;display:flex;align-items:center;justify-content:center">
+          <span style="font-size:.75rem;font-weight:${isCurrent ? '700' : '400'};color:${isPast ? 'rgba(0,0,0,0.25)' : isCurrent ? '#111' : 'rgba(0,0,0,0.5)'}">${slot}</span>
+        </div>
+        ${cells}
+      </div>
+    `;
+  }).join('');
+
+  const totalDone = all.filter(r => r.status === 'done').length;
+  const totalCalling = all.filter(r => r.status === 'calling').length;
+  const totalConfirmed = all.filter(r => r.status === 'confirmed').length;
+  const totalCancelled = all.filter(r => r.status === 'cancelled').length;
+
+  return `
+    <div style="margin-bottom:1rem;border:1px solid #60a5fa;background:#b7dcff">
+      <div style="background:#93c5fd;color:#0f172a;padding:.5rem 1rem;display:flex;gap:1.2rem;font-size:.7rem;align-items:center;flex-wrap:wrap;border-bottom:1px solid #60a5fa">
+        <span style="font-weight:600;letter-spacing:.1em">${title}</span>
+        <span>✓ Terminés: <strong>${totalDone}</strong></span>
+        <span>⚡ En cours: <strong>${totalCalling}</strong></span>
+        <span>📅 En attente: <strong>${totalConfirmed}</strong></span>
+        ${totalCancelled > 0 ? `<span style="color:#c62828">✗ Annulés: <strong>${totalCancelled}</strong></span>` : ''}
+        <span style="margin-left:auto;opacity:.75">${all.length} RDV</span>
+      </div>
+      <div style="position:sticky;top:0;z-index:2;background:#dbeafe;border-bottom:2px solid #60a5fa">
+        <div style="display:flex">
+          <div style="width:52px;flex-shrink:0"></div>
+          ${colHeaders}
+        </div>
+      </div>
+      ${rows}
+    </div>
+  `;
+}
+
+async function renderTVHistorique() {
+  const from = document.getElementById('hist-date-from')?.value;
+  const to = document.getElementById('hist-date-to')?.value;
+  const search = (document.getElementById('hist-search')?.value || '').trim().toLowerCase();
+  const grid = document.getElementById('tv-grid-hist');
   const summary = document.getElementById('hist-summary');
-  if (!list || !summary) return;
+  if (!grid || !summary) return;
 
-  list.innerHTML = '<div style="font-size:.75rem;color:rgba(0,0,0,0.3);text-align:center;padding:.5rem">Chargement...</div>';
+  grid.innerHTML = '<div style="padding:2rem;text-align:center;color:rgba(0,0,0,0.4)">Chargement...</div>';
+  summary.textContent = '';
 
-  let query = db.from('reservations').select('*').order('reservation_date', {ascending: false}).order('reservation_time', {ascending: true});
+  let query = db.from('reservations').select('*')
+    .order('reservation_date', { ascending: false })
+    .order('reservation_time', { ascending: true });
   if (from) query = query.gte('reservation_date', from);
   if (to) query = query.lte('reservation_date', to);
-  if (barber) query = query.eq('barber', barber);
-  if (status) query = query.eq('status', status);
   query = query.limit(500);
 
   let { data } = await query;
   if (!data) data = [];
 
-  // Client-side filter by name or phone
   if (search) {
-    data = data.filter(r => 
+    data = data.filter(r =>
       (r.client_name || '').toLowerCase().includes(search) ||
-      (r.client_phone || '').includes(search)
+      (r.client_phone || '').replace(/\s/g, '').includes(search.replace(/\s/g, ''))
     );
   }
 
   if (data.length === 0) {
-    list.innerHTML = '<div style="font-size:.75rem;color:rgba(0,0,0,0.3);text-align:center;padding:1rem">Aucun résultat</div>';
-    summary.textContent = '';
+    grid.innerHTML = '<div style="padding:2rem;text-align:center;color:rgba(0,0,0,0.4)">Aucun résultat</div>';
     return;
   }
 
   const done = data.filter(r => r.status === 'done').length;
   const cancelled = data.filter(r => r.status === 'cancelled').length;
-  // Revenue
   let revenue = 0;
   data.forEach(r => {
-    (r.service||'').split(' + ').forEach(name => {
+    (r.service || '').split(' + ').forEach(name => {
       const svc = SERVICES.find(s => s.name === name.trim());
       if (svc?.price && svc.price !== 'À confirmer') {
-        const n = parseInt(svc.price.replace(/\s/g,'').replace('DA',''));
+        const n = parseInt(String(svc.price).replace(/\s/g, '').replace('DA', ''));
         if (!isNaN(n)) revenue += n;
       }
     });
   });
-
   summary.innerHTML = `<span style="color:#111;font-weight:600">${data.length} résultats</span> · ✓ ${done} terminés · ✗ ${cancelled} annulés${revenue > 0 ? ` · <strong>${revenue.toLocaleString()} DA</strong>` : ''}`;
 
-  const nowStr = getToday();
-  const nowTime = new Date().toTimeString().slice(0,5);
-  const statusColors = { confirmed:'#3b82f6', done:'#34d399', cancelled:'#ff8080', calling:'#f59e0b', past:'#aaa' };
-  const statusLabels = { confirmed:'Confirmé', calling:'En cours', done:'✓ Terminé', cancelled:'✗ Annulé', past:'Passé' };
-
-  function getDS(r) {
-    if (r.status === 'done') return 'done';
-    if (r.status === 'cancelled') return 'cancelled';
-    if (r.status === 'calling') return 'calling';
-    if (r.reservation_date < nowStr) return 'past';
-    if (r.reservation_date === nowStr && r.reservation_time?.slice(0,5) < nowTime) return 'past';
-    return 'confirmed';
-  }
-
-  // Group by date
+  const today = getToday();
+  const nowHHMM = new Date().toTimeString().slice(0, 5);
   const byDate = {};
   data.forEach(r => {
-    if (!byDate[r.reservation_date]) byDate[r.reservation_date] = {};
-    if (!byDate[r.reservation_date][r.barber]) byDate[r.reservation_date][r.barber] = [];
-    byDate[r.reservation_date][r.barber].push(r);
+    if (!byDate[r.reservation_date]) byDate[r.reservation_date] = [];
+    byDate[r.reservation_date].push(r);
   });
-  const sortedDates = Object.keys(byDate).sort((a,b) => b.localeCompare(a));
-  const colW = `${Math.floor(100 / (BARBERS.length + 1))}%`;
+  const sortedDates = Object.keys(byDate).sort((a, b) => b.localeCompare(a));
 
-  const barberHeaders = BARBERS.map(b => `
-    <th style="padding:.5rem .4rem;text-align:center;border-left:1px solid #ddd;font-size:.7rem;font-weight:600;background:#111;color:#fff;width:${colW};min-width:80px">
-      ${b.photo ? `<img src="${b.photo}" style="width:24px;height:24px;border-radius:50%;object-fit:cover;display:block;margin:0 auto .2rem">` : b.emoji}
-      ${b.name}
-    </th>
-  `).join('');
-
-  const tableRows = sortedDates.map(date => {
-    const [y,m,d] = date.split('-');
-    const dayName = new Date(date).toLocaleDateString('fr-FR', {weekday:'short'});
-    const dayAll = Object.values(byDate[date]).flat();
-    const dayDone = dayAll.filter(r => r.status === 'done').length;
-    const dayCancelled = dayAll.filter(r => r.status === 'cancelled').length;
-
-    const cells = BARBERS.map(b => {
-      const rdvs = (byDate[date][b.name] || []).sort((a,c) => a.reservation_time > c.reservation_time ? 1 : -1);
-      if (!rdvs.length) return `<td style="border-left:1px solid #eee;padding:.3rem;background:rgba(0,0,0,0.01)"></td>`;
-      return `<td style="border-left:1px solid #eee;padding:.3rem;vertical-align:top">
-        ${rdvs.map(r => {
-          const priceLine = getTotalPriceTextFromReservationService(r.service);
-          return `
-          <div style="margin-bottom:.3rem;padding:.25rem .4rem;border-left:2px solid ${statusColors[getDS(r)]||'#ccc'};background:rgba(0,0,0,0.02);display:flex;align-items:flex-start;gap:.4rem">
-            ${r.status !== 'cancelled' ? `<input type="checkbox" data-id="${r.id}" style="margin-top:.15rem;flex-shrink:0;cursor:pointer">` : '<span style="width:13px;display:inline-block"></span>'}
-            <div style="min-width:0">
-              <div style="font-size:.68rem;font-weight:700;color:#111">${r.reservation_time?.slice(0,5)} ${r.client_name}</div>
-              <div style="font-size:.6rem;color:rgba(0,0,0,0.45)">${r.service||'—'}</div>
-              <div style="font-size:.58rem;font-weight:600;color:#111;margin-top:.12rem">💰 ${priceLine}</div>
-              <div style="font-size:.6rem;color:rgba(0,0,0,0.35)">📞 ${r.client_phone||'—'}</div>
-              <div style="font-size:.58rem;color:${statusColors[getDS(r)]||'#888'}">${statusLabels[getDS(r)]||''}</div>
-            </div>
-          </div>
-        `;
-        }).join('')}
-      </td>`;
-    }).join('');
-
-    return `<tr>
-      <td style="padding:.4rem .5rem;background:#f5f5f5;border-bottom:1px solid #ddd;white-space:nowrap;vertical-align:top;position:sticky;left:0;z-index:1">
-        <div style="font-size:.78rem;font-weight:700;color:#111">${d}/${m}</div>
-        <div style="font-size:.6rem;color:rgba(0,0,0,0.4)">${dayName}</div>
-        <div style="font-size:.58rem;color:#34d399">✓${dayDone}</div>
-        ${dayCancelled > 0 ? `<div style="font-size:.58rem;color:#ff8080">✗${dayCancelled}</div>` : ''}
-      </td>
-      ${cells}
-    </tr>`;
+  grid.style.display = 'block';
+  grid.style.overflowY = 'auto';
+  grid.innerHTML = sortedDates.map(date => {
+    const d = new Date(date + 'T12:00:00');
+    const label = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    return buildTVGridSection(byDate[date], {
+      dateStr: date,
+      isToday: date === today,
+      nowHHMM: date === today ? nowHHMM : null,
+      title: date === today ? "AUJOURD'HUI" : label.toUpperCase(),
+    });
   }).join('');
-
-  list.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem">
-      <span style="font-size:.7rem;color:rgba(0,0,0,0.4)">Cochez pour sélectionner</span>
-      <button onclick="cancelSelectedHist()" style="background:rgba(255,80,80,0.1);border:1px solid rgba(255,80,80,0.3);color:#ff8080;padding:.4rem .8rem;cursor:pointer;font-size:.75rem;font-family:'DM Sans',sans-serif">✗ Annuler sélection</button>
-    </div>
-    <div style="overflow-x:auto;border:1px solid #ddd;max-height:60vh;overflow-y:auto">
-      <table style="width:100%;border-collapse:collapse;min-width:300px">
-        <thead style="position:sticky;top:0;z-index:2">
-          <tr>
-            <th style="padding:.5rem .4rem;text-align:left;background:#111;color:#fff;font-size:.7rem;width:50px;position:sticky;left:0;z-index:3">Date</th>
-            ${barberHeaders}
-          </tr>
-        </thead>
-        <tbody>${tableRows}</tbody>
-      </table>
-    </div>
-  `;
 }
-async function cancelSelectedHist() {
-  const checkboxes = document.querySelectorAll('#hist-list input[type="checkbox"]:checked');
-  if (checkboxes.length === 0) { showToast('Aucune sélection ⚠️', 'error'); return; }
-  if (!confirm(`Annuler ${checkboxes.length} réservation(s)?`)) return;
-  const ids = [...checkboxes].map(cb => cb.dataset.id);
-  await Promise.all(ids.map(id => db.from('reservations').update({status:'cancelled'}).eq('id', id)));
-  showToast(`✗ ${ids.length} annulée(s)`, 'success');
-  loadHistorique();
-}
-window.cancelSelectedHist = cancelSelectedHist;
 
+async function loadHistorique() {
+  await renderTVHistorique();
+}
 window.loadHistorique = loadHistorique;
 
 document.getElementById('btn-hist-search').addEventListener('click', loadHistorique);
+document.getElementById('hist-search')?.addEventListener('keydown', e => {
+  if (e.key === 'Enter') loadHistorique();
+});
 
 // ── BARBERS CONFIG ──
 let barbersConfigCache = [];
@@ -2982,8 +2989,7 @@ function switchTVView(view) {
   } else {
     if (tvInterval) clearInterval(tvInterval);
     initTvHistDefaults();
-    populateAdminSelects();
-    loadHistorique();
+    renderTVHistorique();
   }
 }
 
@@ -3030,88 +3036,12 @@ async function renderTVMode() {
   const grid = document.getElementById('tv-grid');
   grid.style.display = 'block';
   grid.style.overflowY = 'auto';
-
-  const colHeaders = BARBERS.map(b => `
-    <div style="flex:1;text-align:center;padding:.5rem .3rem;border-left:1px solid #93c5fd;background:#bfdbfe">
-      ${b.photo 
-        ? `<img src="${b.photo}" style="width:52px;height:52px;border-radius:50%;object-fit:cover;display:block;margin:0 auto .3rem;border:2px solid #60a5fa">`
-        : `<div style="font-size:1.4rem">${b.emoji}</div>`}
-      <div style="font-family:'Playfair Display',serif;font-size:.95rem;font-weight:600;color:#0f172a">${b.name}</div>
-    </div>
-  `).join('');
-
-  const rows = ALL_SLOTS.map(slot => {
-    const isPast = slot < nowHHMM;
-    const isCurrent = slot === ALL_SLOTS.find(s => s >= nowHHMM);
-
-    const cells = BARBERS.map(b => {
-      // Priority: calling > confirmed > done > cancelled/archived
-      const rdvs = all.filter(r => r.barber === b.name && r.reservation_time.slice(0,5) === slot);
-      const rdv = rdvs.find(r => r.status === 'calling') 
-        || rdvs.find(r => r.status === 'confirmed')
-        || rdvs.find(r => r.status === 'done')
-        || rdvs[0];
-      const isCalling = rdv?.status === 'calling';
-      const isDone = rdv?.status === 'done';
-      const isCancelled = rdv?.status === 'cancelled';
-      const isArchived = rdv?.status === 'archived';
-      const showRdv = rdv;
-      const tvPrice = showRdv && !isCancelled ? getTotalPriceTextFromReservationService(rdv.service) : '';
-
-      let bg = '#dbeafe';
-      if (isCalling) bg = '#111111';
-      else if (isDone || isArchived) bg = '#e0f2fe';
-      else if (isCancelled) bg = '#fee2e2';
-      
-      else if (isPast) bg = '#e0f2fe';
-
-      return `
-        <div style="flex:1;border-left:1px solid var(--border);padding:.3rem .5rem;min-height:44px;background:${bg}">
-          ${showRdv && !isCancelled ? `
-            <div style="font-size:.75rem;font-weight:700;color:${isCalling?'#ffffff':(isDone||isArchived)?'rgba(0,0,0,0.3)':'#111'};${(isDone||isArchived)?'text-decoration:line-through':''}">#${rdv.daily_ticket||rdv.id} ${rdv.client_name}</div>
-            <div style="font-size:.6rem;color:${isCalling?'rgba(255,255,255,0.6)':'rgba(0,0,0,0.35)'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${rdv.service}</div>
-            <div style="font-size:.58rem;font-weight:600;color:${isCalling?'#fef08a':'#0f172a'};margin-top:.12rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">💰 ${tvPrice}</div>
-            ${isDone ? `<div style="font-size:.55rem;color:#34d399;margin-top:.1rem">✓ Terminé</div>` : ''}
-            ${isArchived ? `<div style="font-size:.55rem;color:#aaa;margin-top:.1rem">🗂 Vidé</div>` : ''}
-          ` : isPast ? '' : ''}
-        </div>
-      `;
-    }).join('');
-
-    return `
-      <div style="display:flex;border-bottom:1px solid var(--border);background:${isCurrent?'rgba(0,0,0,0.05)':isPast?'rgba(0,0,0,0.015)':'transparent'}">
-        <div style="width:52px;flex-shrink:0;padding:.3rem .4rem;display:flex;align-items:center;justify-content:center">
-          <span style="font-size:.75rem;font-weight:${isCurrent?'700':'400'};color:${isPast?'rgba(0,0,0,0.25)':isCurrent?'#111':'rgba(0,0,0,0.5)'}">${slot}</span>
-        </div>
-        ${cells}
-      </div>
-    `;
-  }).join('');
-
-  // Stats summary for history
-  const totalDone = all.filter(r => r.status === 'done').length;
-  const totalCalling = all.filter(r => r.status === 'calling').length;
-  const totalConfirmed = all.filter(r => r.status === 'confirmed').length;
-  const totalCancelled = all.filter(r => r.status === 'cancelled').length;
-
-  grid.innerHTML = `
-    <!-- History bar -->
-    <div style="background:#93c5fd;color:#0f172a;padding:.5rem 1rem;display:flex;gap:1.5rem;font-size:.7rem;align-items:center;border-bottom:1px solid #60a5fa">
-      <span style="font-weight:600;letter-spacing:.1em">AUJOURD'HUI</span>
-      <span>✓ Terminés: <strong>${totalDone}</strong></span>
-      <span>⚡ En cours: <strong>${totalCalling}</strong></span>
-      <span>📅 En attente: <strong>${totalConfirmed}</strong></span>
-      ${totalCancelled > 0 ? `<span style="color:#ff8080">✗ Annulés: <strong>${totalCancelled}</strong></span>` : ''}
-      <span style="margin-left:auto;opacity:.75">${all.length} RDV total aujourd'hui</span>
-    </div>
-    <div style="position:sticky;top:36px;z-index:2;background:#dbeafe;border-bottom:2px solid #60a5fa">
-      <div style="display:flex">
-        <div style="width:52px;flex-shrink:0"></div>
-        ${colHeaders}
-      </div>
-    </div>
-    ${rows}
-  `;
+  grid.innerHTML = buildTVGridSection(all, {
+    dateStr: today,
+    isToday: true,
+    nowHHMM,
+    title: "AUJOURD'HUI",
+  });
 }
 
 document.getElementById('btn-tv-mode').addEventListener('click', openTVMode);
