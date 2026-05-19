@@ -431,6 +431,15 @@ body {
 .tv-card-service { font-size:.65rem; color:rgba(0,0,0,0.5); margin-top:.15rem; }
 .tv-refresh-bar { height:3px; background:rgba(0,0,0,0.08); margin-top:.5rem; }
 .tv-refresh-progress { height:100%; background:#222222; transition: width 30s linear; width:0%; }
+.tv-cell-filled { position:relative; }
+.tv-cancel-btn {
+  position:absolute; top:2px; right:2px; width:22px; height:22px; padding:0;
+  background:rgba(255,80,80,0.9); border:1px solid #ff5555; color:#fff;
+  font-size:.7rem; line-height:1; cursor:pointer; border-radius:2px; z-index:2;
+  font-family:'DM Sans',sans-serif;
+}
+.tv-cancel-btn:hover { background:#ff4444; }
+.tv-phone { font-size:.58rem; margin-top:.15rem; letter-spacing:.02em; }
 .tv-tabs { display:flex; gap:.5rem; padding:0 1rem .6rem; flex-shrink:0; }
 .tv-tab {
   padding:.45rem 1rem; border:1px solid #93c5fd; background:#dbeafe; color:#0f172a;
@@ -1272,6 +1281,23 @@ function getTotalPriceTextFromReservationService(serviceStr) {
   if (!parts.length) return '—';
   const objs = parts.map(name => SERVICES.find(srv => srv.name === name) || { price: '' });
   return computePriceSummaryText(objs);
+}
+
+/** Nom affiché en mode TV */
+function tvClientLabel(r) {
+  if (!r) return '';
+  let name = String(r.client_name || 'Client').trim();
+  if (!name || name === 'Walk-in') name = 'Walk-in';
+  return `#${r.daily_ticket || r.id} ${name}`;
+}
+
+function tvPhoneLine(r) {
+  if (!r?.client_phone || r.client_phone === 'Walk-in') return '';
+  const raw = String(r.client_phone).replace(/[\s\-.]/g, '');
+  if (/^0\d{9}$/.test(raw)) {
+    return `📞 ${raw.slice(0, 4)} ${raw.slice(4, 6)} ${raw.slice(6, 8)} ${raw.slice(8)}`;
+  }
+  return `📞 ${r.client_phone}`;
 }
 
 function renderServicesBanner() {
@@ -2155,38 +2181,44 @@ function buildTVGridSection(all, opts) {
     const isCurrent = isToday && nowHHMM && slot === ALL_SLOTS.find(s => s >= nowHHMM);
 
     const cells = BARBERS.map(b => {
-      const rdvs = all.filter(r => r.barber === b.name && (r.reservation_time || '').slice(0, 5) === slot);
+      const rdvs = all.filter(r =>
+        r.barber === b.name &&
+        (r.reservation_time || '').slice(0, 5) === slot &&
+        r.status !== 'cancelled'
+      );
       const rdv = rdvs.find(r => r.status === 'calling')
         || rdvs.find(r => r.status === 'confirmed')
         || rdvs.find(r => r.status === 'done')
-        || rdvs.find(r => r.status === 'cancelled')
-        || rdvs[0];
+        || rdvs.find(r => r.status === 'archived')
+        || null;
       const isCalling = rdv?.status === 'calling';
       const isDone = rdv?.status === 'done';
-      const isCancelled = rdv?.status === 'cancelled';
       const isArchived = rdv?.status === 'archived';
-      const showRdv = rdv;
-      const tvPrice = showRdv && !isCancelled ? getTotalPriceTextFromReservationService(rdv.service) : '';
+      const showRdv = !!rdv;
+      const tvPrice = showRdv ? getTotalPriceTextFromReservationService(rdv.service) : '';
+      const phoneLine = showRdv ? tvPhoneLine(rdv) : '';
+      const canCancel = opts.allowCancel && showRdv && (rdv.status === 'confirmed' || rdv.status === 'calling');
 
       let bg = '#dbeafe';
       if (isCalling) bg = '#111111';
-      else if (isCancelled) bg = '#fee2e2';
       else if (isDone || isArchived) bg = '#e0f2fe';
       else if (isPast) bg = '#e0f2fe';
 
       return `
-        <div style="flex:1;border-left:1px solid var(--border);padding:.3rem .5rem;min-height:44px;background:${bg}">
+        <div class="${showRdv ? 'tv-cell-filled' : ''}" style="flex:1;border-left:1px solid var(--border);padding:.3rem .5rem;min-height:44px;background:${bg}">
+          ${canCancel ? `<button type="button" class="tv-cancel-btn" title="Annuler la réservation" onclick="cancelBookingFromTV(${rdv.id})">✕</button>` : ''}
           ${showRdv ? `
-            <div style="font-size:.75rem;font-weight:700;color:${isCalling ? '#ffffff' : isCancelled ? '#c62828' : (isDone || isArchived) ? 'rgba(0,0,0,0.3)' : '#111'};${(isDone || isArchived) ? 'text-decoration:line-through' : ''}">#${rdv.daily_ticket || rdv.id} ${rdv.client_name}</div>
+            <div style="font-size:.75rem;font-weight:700;padding-right:${canCancel ? '1.4rem' : '0'};color:${isCalling ? '#ffffff' : (isDone || isArchived) ? 'rgba(0,0,0,0.3)' : '#111'};${(isDone || isArchived) ? 'text-decoration:line-through' : ''}">${tvClientLabel(rdv)}</div>
+            ${phoneLine ? `<div class="tv-phone" style="color:${isCalling ? 'rgba(255,255,255,0.75)' : 'rgba(0,0,0,0.55)'}">${phoneLine}</div>` : ''}
             <div style="font-size:.6rem;color:${isCalling ? 'rgba(255,255,255,0.6)' : 'rgba(0,0,0,0.35)'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${rdv.service || ''}</div>
-            ${!isCancelled ? `<div style="font-size:.58rem;font-weight:600;color:${isCalling ? '#fef08a' : '#0f172a'};margin-top:.12rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">💰 ${tvPrice}</div>` : ''}
+            <div style="font-size:.58rem;font-weight:600;color:${isCalling ? '#fef08a' : '#0f172a'};margin-top:.12rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">💰 ${tvPrice}</div>
             ${isDone ? `<div style="font-size:.55rem;color:#34d399;margin-top:.1rem">✓ Terminé</div>` : ''}
-            ${isCancelled ? `<div style="font-size:.55rem;color:#ff8080;margin-top:.1rem">✗ Annulé</div>` : ''}
             ${isArchived ? `<div style="font-size:.55rem;color:#aaa;margin-top:.1rem">🗂 Vidé</div>` : ''}
           ` : ''}
         </div>
       `;
     }).join('');
+
 
     return `
       <div style="display:flex;border-bottom:1px solid var(--border);background:${isCurrent ? 'rgba(0,0,0,0.05)' : isPast ? 'rgba(0,0,0,0.015)' : 'transparent'}">
@@ -2198,10 +2230,10 @@ function buildTVGridSection(all, opts) {
     `;
   }).join('');
 
-  const totalDone = all.filter(r => r.status === 'done').length;
-  const totalCalling = all.filter(r => r.status === 'calling').length;
-  const totalConfirmed = all.filter(r => r.status === 'confirmed').length;
-  const totalCancelled = all.filter(r => r.status === 'cancelled').length;
+  const active = all.filter(r => r.status !== 'cancelled');
+  const totalDone = active.filter(r => r.status === 'done').length;
+  const totalCalling = active.filter(r => r.status === 'calling').length;
+  const totalConfirmed = active.filter(r => r.status === 'confirmed').length;
 
   return `
     <div style="margin-bottom:1rem;border:1px solid #60a5fa;background:#b7dcff">
@@ -2210,8 +2242,7 @@ function buildTVGridSection(all, opts) {
         <span>✓ Terminés: <strong>${totalDone}</strong></span>
         <span>⚡ En cours: <strong>${totalCalling}</strong></span>
         <span>📅 En attente: <strong>${totalConfirmed}</strong></span>
-        ${totalCancelled > 0 ? `<span style="color:#c62828">✗ Annulés: <strong>${totalCancelled}</strong></span>` : ''}
-        <span style="margin-left:auto;opacity:.75">${all.length} RDV</span>
+        <span style="margin-left:auto;opacity:.75">${active.length} RDV</span>
       </div>
       <div style="position:sticky;top:0;z-index:2;background:#dbeafe;border-bottom:2px solid #60a5fa">
         <div style="display:flex">
@@ -2290,6 +2321,7 @@ async function renderTVHistorique() {
       isToday: date === today,
       nowHHMM: date === today ? nowHHMM : null,
       title: date === today ? "AUJOURD'HUI" : label.toUpperCase(),
+      allowCancel: date === today,
     });
   }).join('');
 }
@@ -2954,10 +2986,25 @@ document.getElementById('btn-admin-logout').addEventListener('click', () => {
 
 
 
+async function cancelBookingFromTV(id) {
+  if (!confirm('Annuler cette réservation ? La place sera libérée.')) return;
+  await cancelBooking(id);
+}
+window.cancelBookingFromTV = cancelBookingFromTV;
+
 async function cancelBooking(id) {
   await db.from('reservations').update({status: 'cancelled'}).eq('id', id);
   showToast('Réservation annulée | تم الإلغاء', 'error');
-  }
+  refreshTVIfOpen();
+  try { loadLiveQueue(); } catch (e) {}
+}
+
+function refreshTVIfOpen() {
+  const tv = document.getElementById('tv-mode');
+  if (!tv?.classList.contains('active')) return;
+  if (tvView === 'today') renderTVMode();
+  else if (tvView === 'history') renderTVHistorique();
+}
 
 
 // ── TV MODE ──
@@ -3028,6 +3075,7 @@ async function renderTVMode() {
   const today = getToday();
   const { data } = await db.from('reservations').select('*')
     .eq('reservation_date', today)
+    .neq('status', 'cancelled')
     .order('reservation_time', {ascending: true});
 
   const all = data || [];
@@ -3041,6 +3089,7 @@ async function renderTVMode() {
     isToday: true,
     nowHHMM,
     title: "AUJOURD'HUI",
+    allowCancel: true,
   });
 }
 
@@ -3341,6 +3390,13 @@ setInterval(() => {
     loadLiveQueue();
   }
 }, 30000);
+
+// Realtime refresh mode TV
+db.channel('tv-mode-channel')
+  .on('postgres_changes', { event: '*', schema: 'public', table: 'reservations' }, () => {
+    refreshTVIfOpen();
+  })
+  .subscribe();
 
 // Realtime refresh for live queue
 db.channel('live-queue-channel')
