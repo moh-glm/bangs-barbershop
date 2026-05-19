@@ -2321,7 +2321,7 @@ async function renderTVHistorique() {
       isToday: date === today,
       nowHHMM: date === today ? nowHHMM : null,
       title: date === today ? "AUJOURD'HUI" : label.toUpperCase(),
-      allowCancel: date === today,
+      allowCancel: true,
     });
   }).join('');
 }
