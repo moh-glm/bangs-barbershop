@@ -1223,34 +1223,6 @@ let BARBERS = [
   { id:4, name:'Islem', emoji:'⭐', photo:'https://i.ibb.co/vCsBNq5k/5888968061031747258.jpg', instagram:'barber_bangs_dz', speciality:'Coupe & Soin' },
 ];
 
-// Initialize service price cache with initial SERVICES
-updateServicesPriceCache();
-
-// ── TIME SLOTS ──
-const ALL_SLOTS = [
-  '10:30','11:15','12:00','12:45','13:30','14:15',
-  '15:00','15:45','16:30','17:15','18:00','18:45',
-  '19:30','20:15','21:00','21:45','22:30',
-];
-const SLOT_BLOCK_MINS = 45;
-
-// ── STATE ──
-let state = {
-  page: 'home',
-  step: 1,
-  selectedService: null,
-  selectedServices: [], // multi-select
-  selectedBarber: null,
-  selectedDate: null,
-  selectedTime: null,
-  calYear: new Date().getFullYear(),
-  calMonth: new Date().getMonth(),
-  bookedSlots: [],
-  dayReservations: [],
-  blockedDates: [],
-  customHours: [],
-};
-
 // ── SERVICE PRICE CACHE ──
 let servicesPriceCache = {}; // name -> price mapping for fast lookup
 
@@ -1288,6 +1260,34 @@ function updateServicesPriceCache() {
     }
   });
 }
+
+// Initialize service price cache with initial SERVICES
+updateServicesPriceCache();
+
+// ── TIME SLOTS ──
+const ALL_SLOTS = [
+  '10:30','11:15','12:00','12:45','13:30','14:15',
+  '15:00','15:45','16:30','17:15','18:00','18:45',
+  '19:30','20:15','21:00','21:45','22:30',
+];
+const SLOT_BLOCK_MINS = 45;
+
+// ── STATE ──
+let state = {
+  page: 'home',
+  step: 1,
+  selectedService: null,
+  selectedServices: [], // multi-select
+  selectedBarber: null,
+  selectedDate: null,
+  selectedTime: null,
+  calYear: new Date().getFullYear(),
+  calMonth: new Date().getMonth(),
+  bookedSlots: [],
+  dayReservations: [],
+  blockedDates: [],
+  customHours: [],
+};
 
 // ── NAVIGATION ──
 function showPage(p) {
