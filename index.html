@@ -1176,14 +1176,38 @@ function getSummaryPriceText() {
   return computePriceSummaryText(state.selectedServices);
 }
 
+// Cache nom → prix rempli depuis SERVICES après chaque refreshDynamicData
+let servicesPriceCache = {};
+
+function rebuildServicesPriceCache() {
+  servicesPriceCache = {};
+  SERVICES.forEach(s => {
+    if (s.name) servicesPriceCache[s.name.trim()] = s.price || '';
+  });
+}
+
+function getServicePrice(name) {
+  const n = (name || '').trim();
+  if (!n) return '';
+  // Exact match
+  if (servicesPriceCache[n] !== undefined) return servicesPriceCache[n];
+  // Case-insensitive match
+  const key = Object.keys(servicesPriceCache).find(k => k.toLowerCase() === n.toLowerCase());
+  if (key) return servicesPriceCache[key];
+  // Normalized match (ignore spaces/dashes)
+  const norm = n.replace(/[\s\-]/g, '').toLowerCase();
+  const normKey = Object.keys(servicesPriceCache).find(k => k.replace(/[\s\-]/g, '').toLowerCase() === norm);
+  if (normKey) return servicesPriceCache[normKey];
+  // Fallback to SERVICES array
+  const svc = SERVICES.find(s => s.name === n) || SERVICES.find(s => s.name.toLowerCase() === n.toLowerCase());
+  return svc?.price || '';
+}
+
 function getTotalPriceTextFromReservationService(serviceStr) {
   if (!serviceStr || !String(serviceStr).trim()) return '—';
   const parts = parseServiceNames(serviceStr);
   if (!parts.length) return '—';
-  const objs = parts.map(name => {
-    const svc = SERVICES.find(s => s.name === name) || SERVICES.find(s => s.name.toLowerCase() === name.toLowerCase());
-    return { price: svc?.price || '' };
-  });
+  const objs = parts.map(name => ({ price: getServicePrice(name) }));
   return computePriceSummaryText(objs);
 }
 
@@ -2382,6 +2406,7 @@ async function refreshDynamicData() {
       categoryLogo: s.category_logo || null,
       description: s.description || null
     }));
+    rebuildServicesPriceCache();
   }
   populateAdminSelects();
   // Re-render booking page if open
