@@ -268,7 +268,7 @@ body {
 }
 .slot:hover:not(.booked) { border-color:#111111; background:#e5e5e5; }
 .slot.selected { background:#111111; border-color:#000; color:#ffffff; }
-.slot.booked { background:#e8e8e8; color:rgba(0,0,0,0.2); cursor:not-allowed; text-decoration:line-through; }
+.slot.booked { background:#1e293b; color:#fff; cursor:not-allowed; text-decoration:line-through; border-color:#0f172a; font-weight:600; }
 
 /* Form */
 .form-group { margin-bottom:1.2rem; }
@@ -465,7 +465,13 @@ body {
     <p class="hero-sub">Barber Shop</p>
     <div class="hero-divider"></div>
     <p class="hero-desc">Style · Précision · Excellence</p>
-  
+    <p class="seo-intro">
+      <strong>BANGS Barber Shop</strong> — barbier et coiffure homme en Algérie.
+      Réservez en ligne votre <em>coupe</em>, <em>dégradé</em>, <em>fade</em> ou <em>barbe</em>
+      avec Younes, Mohamed, Nadir ou Islem. Ouvert 6&nbsp;jours sur&nbsp;7, 10h–22h30.
+      Tél. <a href="tel:+213551258141" style="color:inherit">0551&nbsp;258&nbsp;141</a>
+      · <a href="https://www.instagram.com/barber_bangs_dz" target="_blank" rel="noopener noreferrer" style="color:inherit">@barber_bangs_dz</a>
+    </p>
     <button class="btn-primary" id="btn-hero">
       ✂ Réserver maintenant
     </button>
@@ -847,6 +853,25 @@ function reservationOverlaps(existing, startMins, durationMins) {
   return startMins < exEnd && exStart < endMins;
 }
 
+function slotOverlapsReservation(slot, reservation) {
+  if (!reservation || reservation.status === 'cancelled') return false;
+  const slotStart = parseTimeToMins(slot);
+  const slotEnd = slotStart + SLOT_BLOCK_MINS;
+  const resStart = parseTimeToMins(reservation.reservation_time);
+  const resEnd = resStart + getServiceDurationFromString(reservation.service);
+  return slotStart < resEnd && resStart < slotEnd;
+}
+
+function buildBookedSlotsFromReservations(reservations, slotList) {
+  const booked = new Set();
+  slotList.forEach(s => {
+    (reservations || []).forEach(r => {
+      if (slotOverlapsReservation(s, r)) booked.add(s);
+    });
+  });
+  return [...booked];
+}
+
 async function fetchActiveReservations(date, barber) {
   const { data } = await db.from('reservations')
     .select('reservation_time, service')
@@ -898,8 +923,9 @@ let BARBERS = [
 const ALL_SLOTS = [
   '10:30','11:15','12:00','12:45','13:30','14:15',
   '15:00','15:45','16:30','17:15','18:00','18:45',
-  '19:30','20:15','21:00','21:45',
+  '19:30','20:15','21:00','21:45','22:30',
 ];
+const SLOT_BLOCK_MINS = 45;
 
 // ── STATE ──
 let state = {
@@ -1210,20 +1236,10 @@ async function selectDate(dateStr) {
     db.from('custom_hours').select('*').eq('date', dateStr).or(`barber.is.null,barber.eq.${state.selectedBarber?.name || ''}`)
   ]);
 
-  // Build all blocked slots considering duration
-  const bookedSet = new Set();
-  (slotsRes.data || []).forEach(r => {
-    const totalDur = getServiceDurationFromString(r.service);
-    const slots = Math.ceil(totalDur / 45);
-    const startMins = parseTimeToMins(r.reservation_time);
-    for (let i = 0; i < slots; i++) {
-      const mins = startMins + i * 45;
-      const sh = String(Math.floor(mins / 60) % 24).padStart(2,'0');
-      const sm = String(mins % 60).padStart(2,'0');
-      bookedSet.add(`${sh}:${sm}`);
-    }
-  });
-  state.bookedSlots = [...bookedSet];
+  const d = new Date(dateStr);
+  const isFri = d.getDay() === 5;
+  const slotList = isFri ? [...ALL_SLOTS, '14:15'] : ALL_SLOTS;
+  state.bookedSlots = buildBookedSlotsFromReservations(slotsRes.data || [], slotList);
   state.customHours = chRes.data || [];
   renderSlots();
 }
