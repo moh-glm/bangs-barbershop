@@ -268,7 +268,7 @@ body {
 }
 .slot:hover:not(.booked) { border-color:#111111; background:#e5e5e5; }
 .slot.selected { background:#111111; border-color:#000; color:#ffffff; }
-.slot.booked { background:#e8e8e8; color:rgba(0,0,0,0.2); cursor:not-allowed; text-decoration:line-through; }
+.slot.booked { background:#1e293b; color:#fff; cursor:not-allowed; text-decoration:line-through; border-color:#0f172a; font-weight:600; }
 
 /* Form */
 .form-group { margin-bottom:1.2rem; }
@@ -1114,6 +1114,26 @@ function reservationOverlaps(existing, startMins, durationMins) {
   return startMins < exEnd && exStart < endMins;
 }
 
+/** Un RDV occupe tout créneau horaire qui chevauche sa durée */
+function slotOverlapsReservation(slot, reservation) {
+  if (!reservation || reservation.status === 'cancelled') return false;
+  const slotStart = parseTimeToMins(slot);
+  const slotEnd = slotStart + SLOT_BLOCK_MINS;
+  const resStart = parseTimeToMins(reservation.reservation_time);
+  const resEnd = resStart + getServiceDurationFromString(reservation.service);
+  return slotStart < resEnd && resStart < slotEnd;
+}
+
+function buildBookedSlotsFromReservations(reservations, slotList) {
+  const booked = new Set();
+  slotList.forEach(s => {
+    (reservations || []).forEach(r => {
+      if (slotOverlapsReservation(s, r)) booked.add(s);
+    });
+  });
+  return [...booked];
+}
+
 async function fetchActiveReservations(date, barber) {
   const { data } = await db.from('reservations')
     .select('reservation_time, service')
@@ -1178,8 +1198,9 @@ let BARBERS = [
 const ALL_SLOTS = [
   '10:30','11:15','12:00','12:45','13:30','14:15',
   '15:00','15:45','16:30','17:15','18:00','18:45',
-  '19:30','20:15','21:00','21:45',
+  '19:30','20:15','21:00','21:45','22:30',
 ];
+const SLOT_BLOCK_MINS = 45;
 
 // ── STATE ──
 let state = {
@@ -1512,20 +1533,10 @@ async function selectDate(dateStr) {
     db.from('custom_hours').select('*').eq('date', dateStr).or(`barber.is.null,barber.eq.${state.selectedBarber?.name || ''}`)
   ]);
 
-  // Build all blocked slots considering duration
-  const bookedSet = new Set();
-  (slotsRes.data || []).forEach(r => {
-    const totalDur = getServiceDurationFromString(r.service);
-    const slots = Math.ceil(totalDur / 45);
-    const startMins = parseTimeToMins(r.reservation_time);
-    for (let i = 0; i < slots; i++) {
-      const mins = startMins + i * 45;
-      const sh = String(Math.floor(mins / 60) % 24).padStart(2,'0');
-      const sm = String(mins % 60).padStart(2,'0');
-      bookedSet.add(`${sh}:${sm}`);
-    }
-  });
-  state.bookedSlots = [...bookedSet];
+  const d = new Date(dateStr);
+  const isFri = d.getDay() === 5;
+  const slotList = isFri ? [...ALL_SLOTS, '14:15'] : ALL_SLOTS;
+  state.bookedSlots = buildBookedSlotsFromReservations(slotsRes.data || [], slotList);
   state.customHours = chRes.data || [];
   renderSlots();
 }
@@ -2182,9 +2193,7 @@ function buildTVGridSection(all, opts) {
 
     const cells = BARBERS.map(b => {
       const rdvs = all.filter(r =>
-        r.barber === b.name &&
-        (r.reservation_time || '').slice(0, 5) === slot &&
-        r.status !== 'cancelled'
+        r.barber === b.name && r.status !== 'cancelled' && slotOverlapsReservation(slot, r)
       );
       const rdv = rdvs.find(r => r.status === 'calling')
         || rdvs.find(r => r.status === 'confirmed')
@@ -2194,27 +2203,37 @@ function buildTVGridSection(all, opts) {
       const isCalling = rdv?.status === 'calling';
       const isDone = rdv?.status === 'done';
       const isArchived = rdv?.status === 'archived';
+      const isConfirmed = rdv?.status === 'confirmed';
       const showRdv = !!rdv;
-      const tvPrice = showRdv ? getTotalPriceTextFromReservationService(rdv.service) : '';
-      const phoneLine = showRdv ? tvPhoneLine(rdv) : '';
-      const canCancel = opts.allowCancel && showRdv && (rdv.status === 'confirmed' || rdv.status === 'calling');
+      const isSlotStart = showRdv && parseTimeToMins(rdv.reservation_time) === parseTimeToMins(slot);
+      const tvPrice = showRdv && isSlotStart ? getTotalPriceTextFromReservationService(rdv.service) : '';
+      const phoneLine = showRdv && isSlotStart ? tvPhoneLine(rdv) : '';
+      const canCancel = opts.allowCancel && showRdv && isSlotStart && (rdv.status === 'confirmed' || rdv.status === 'calling');
 
       let bg = '#dbeafe';
       if (isCalling) bg = '#111111';
+      else if (isConfirmed) bg = '#2563eb';
       else if (isDone || isArchived) bg = '#e0f2fe';
       else if (isPast) bg = '#e0f2fe';
+      else if (showRdv) bg = '#93c5fd';
+
+      const leftBorder = showRdv && (isConfirmed || isCalling) ? '3px solid #1e40af' : '1px solid var(--border)';
 
       return `
-        <div class="${showRdv ? 'tv-cell-filled' : ''}" style="flex:1;border-left:1px solid var(--border);padding:.3rem .5rem;min-height:44px;background:${bg}">
+        <div class="${showRdv ? 'tv-cell-filled' : ''}" style="flex:1;border-left:${leftBorder};padding:.3rem .5rem;min-height:44px;background:${bg}">
           ${canCancel ? `<button type="button" class="tv-cancel-btn" title="Annuler la réservation" onclick="cancelBookingFromTV(${rdv.id})">✕</button>` : ''}
-          ${showRdv ? `
-            <div style="font-size:.75rem;font-weight:700;padding-right:${canCancel ? '1.4rem' : '0'};color:${isCalling ? '#ffffff' : (isDone || isArchived) ? 'rgba(0,0,0,0.3)' : '#111'};${(isDone || isArchived) ? 'text-decoration:line-through' : ''}">${tvClientLabel(rdv)}</div>
-            ${phoneLine ? `<div class="tv-phone" style="color:${isCalling ? 'rgba(255,255,255,0.75)' : 'rgba(0,0,0,0.55)'}">${phoneLine}</div>` : ''}
-            <div style="font-size:.6rem;color:${isCalling ? 'rgba(255,255,255,0.6)' : 'rgba(0,0,0,0.35)'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${rdv.service || ''}</div>
-            <div style="font-size:.58rem;font-weight:600;color:${isCalling ? '#fef08a' : '#0f172a'};margin-top:.12rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">💰 ${tvPrice}</div>
+          ${showRdv ? (isSlotStart ? `
+            <div style="font-size:.75rem;font-weight:700;padding-right:${canCancel ? '1.4rem' : '0'};color:${isCalling ? '#ffffff' : isConfirmed ? '#ffffff' : (isDone || isArchived) ? 'rgba(0,0,0,0.3)' : '#111'};${(isDone || isArchived) ? 'text-decoration:line-through' : ''}">${tvClientLabel(rdv)}</div>
+            ${phoneLine ? `<div class="tv-phone" style="color:${isCalling || isConfirmed ? 'rgba(255,255,255,0.85)' : 'rgba(0,0,0,0.55)'}">${phoneLine}</div>` : ''}
+            <div style="font-size:.6rem;color:${isCalling || isConfirmed ? 'rgba(255,255,255,0.75)' : 'rgba(0,0,0,0.35)'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${rdv.service || ''}</div>
+            <div style="font-size:.58rem;font-weight:600;color:${isCalling ? '#fef08a' : isConfirmed ? '#e0f2fe' : '#0f172a'};margin-top:.12rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">💰 ${tvPrice}</div>
+            ${isConfirmed && tvPrice.includes('À confirmer') ? `<div style="font-size:.55rem;color:#bfdbfe;margin-top:.1rem">📋 Prix à confirmer</div>` : ''}
             ${isDone ? `<div style="font-size:.55rem;color:#34d399;margin-top:.1rem">✓ Terminé</div>` : ''}
             ${isArchived ? `<div style="font-size:.55rem;color:#aaa;margin-top:.1rem">🗂 Vidé</div>` : ''}
-          ` : ''}
+          ` : `
+            <div style="font-size:.7rem;font-weight:600;color:${isConfirmed ? '#fff' : '#0f172a'};opacity:.9">▸ ${tvClientLabel(rdv)}</div>
+            <div style="font-size:.55rem;color:${isConfirmed ? 'rgba(255,255,255,0.7)' : 'rgba(0,0,0,0.4)'}">Occupé</div>
+          `) : ''}
         </div>
       `;
     }).join('');
