@@ -831,15 +831,44 @@ function normalizePhone(phone) {
 
 function parseTimeToMins(timeStr) {
   if (!timeStr) return 0;
-  const [h, m] = timeStr.slice(0, 5).split(':').map(Number);
-  return h * 60 + m;
+  const s = String(timeStr).trim();
+  const iso = s.match(/T(\d{1,2}):(\d{2})/);
+  if (iso) return parseInt(iso[1], 10) * 60 + parseInt(iso[2], 10);
+  const m = s.match(/(\d{1,2}):(\d{2})/);
+  if (m) return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+  return 0;
+}
+
+function parseServiceNames(serviceStr) {
+  if (!serviceStr) return [];
+  return String(serviceStr).split(/\s*(?:\+|->|→)\s*/).map(n => n.trim()).filter(Boolean);
+}
+
+function findServiceByName(name) {
+  const n = (name || '').trim();
+  if (!n) return null;
+  return SERVICES.find(s => s.name === n) || SERVICES.find(s => s.name.toLowerCase() === n.toLowerCase());
+}
+
+function parseServicePrice(rawPrice) {
+  if (rawPrice == null || rawPrice === '') return null;
+  if (typeof rawPrice === 'number') return rawPrice > 0 ? rawPrice : null;
+  const s = String(rawPrice).trim();
+  if (!s || /à confirmer/i.test(s)) return null;
+  const n = parseInt(s.replace(/\D/g, ''), 10);
+  return !isNaN(n) && n > 0 ? n : null;
+}
+
+function formatServicePriceFromDb(price) {
+  const n = parseServicePrice(price);
+  return n ? `${n.toLocaleString('fr-FR')} DA` : 'À confirmer';
 }
 
 function getServiceDurationFromString(serviceStr) {
-  const serviceNames = serviceStr ? serviceStr.split(' + ') : [];
+  const serviceNames = parseServiceNames(serviceStr);
   let dur = 0;
   serviceNames.forEach(name => {
-    const svc = SERVICES.find(s => s.name === name.trim());
+    const svc = findServiceByName(name);
     dur += svc?.durationMins || 45;
   });
   return dur || 45;
@@ -939,6 +968,7 @@ let state = {
   calYear: new Date().getFullYear(),
   calMonth: new Date().getMonth(),
   bookedSlots: [],
+  dayReservations: [],
   blockedDates: [],
   customHours: [],
 };
@@ -993,13 +1023,8 @@ function computePriceSummaryText(serviceList) {
   let hasDefinedPrice = false;
   let hasUndefinedPrice = false;
   (serviceList || []).forEach(s => {
-    const rawPrice = (s?.price || '').toString().trim();
-    if (!rawPrice || rawPrice.toLowerCase() === 'à confirmer') {
-      hasUndefinedPrice = true;
-      return;
-    }
-    const numeric = parseInt(rawPrice.replace(/\D/g, ''), 10);
-    if (!isNaN(numeric) && numeric > 0) {
+    const numeric = parseServicePrice(s?.price);
+    if (numeric) {
       total += numeric;
       hasDefinedPrice = true;
     } else {
@@ -1007,8 +1032,8 @@ function computePriceSummaryText(serviceList) {
     }
   });
   if (!hasDefinedPrice && hasUndefinedPrice) return 'À confirmer';
-  if (hasDefinedPrice && hasUndefinedPrice) return `${total.toLocaleString()} DA + À confirmer`;
-  if (hasDefinedPrice) return `${total.toLocaleString()} DA`;
+  if (hasDefinedPrice && hasUndefinedPrice) return `${total.toLocaleString('fr-FR')} DA + À confirmer`;
+  if (hasDefinedPrice) return `${total.toLocaleString('fr-FR')} DA`;
   return '—';
 }
 
@@ -1018,9 +1043,9 @@ function getSummaryPriceText() {
 
 function getTotalPriceTextFromReservationService(serviceStr) {
   if (!serviceStr || !String(serviceStr).trim()) return '—';
-  const parts = String(serviceStr).split(' + ').map(n => n.trim()).filter(Boolean);
+  const parts = parseServiceNames(serviceStr);
   if (!parts.length) return '—';
-  const objs = parts.map(name => SERVICES.find(srv => srv.name === name) || { price: '' });
+  const objs = parts.map(name => findServiceByName(name) || { price: '' });
   return computePriceSummaryText(objs);
 }
 
@@ -1227,7 +1252,7 @@ async function selectDate(dateStr) {
   document.getElementById('slots-grid').innerHTML = '<div class="loader"><div class="spinner"></div></div>';
   // Load booked slots + custom hours together
   const [slotsRes, chRes] = await Promise.all([
-    db.from('reservations').select('reservation_time, service')
+    db.from('reservations').select('reservation_time, service, status')
       .eq('reservation_date', dateStr)
       .eq('barber', state.selectedBarber?.name || '')
       .neq('status', 'cancelled')
@@ -1238,16 +1263,55 @@ async function selectDate(dateStr) {
 
   const d = new Date(dateStr);
   const isFri = d.getDay() === 5;
-  const slotList = isFri ? [...ALL_SLOTS, '14:15'] : ALL_SLOTS;
-  state.bookedSlots = buildBookedSlotsFromReservations(slotsRes.data || [], slotList);
+  state.dayReservations = slotsRes.data || [];
   state.customHours = chRes.data || [];
+  const extra = (state.customHours || []).filter(h => h.type === 'extra');
+  const extraSlots = [];
+  extra.forEach(h => {
+    let [sh, sm] = h.time_start.slice(0,5).split(':').map(Number);
+    const [eh, em] = h.time_end.slice(0,5).split(':').map(Number);
+    if (sm < 15) sm = 0;
+    else if (sm < 45) sm = 30;
+    else { sh++; sm = 0; }
+    while (sh * 60 + sm < eh * 60 + em) {
+      extraSlots.push(`${String(sh % 24).padStart(2,'0')}:${String(sm).padStart(2,'0')}`);
+      sm += 30; if (sm >= 60) { sh++; sm -= 60; }
+    }
+  });
+  const slotList = [...new Set([...(isFri ? [...ALL_SLOTS, '14:15'] : ALL_SLOTS), ...extraSlots])].sort();
+  state.bookedSlots = buildBookedSlotsFromReservations(state.dayReservations, slotList);
   renderSlots();
 }
 
 async function loadAndRenderSlots() {
-  // Load custom hours for selected date
-  const { data: chData } = await db.from('custom_hours').select('*').eq('date', state.selectedDate);
+  if (state.selectedDate && state.selectedBarber?.name) {
+    const { data } = await db.from('reservations').select('reservation_time, service, status')
+      .eq('reservation_date', state.selectedDate)
+      .eq('barber', state.selectedBarber.name)
+      .neq('status', 'cancelled')
+      .neq('status', 'done')
+      .in('status', ['confirmed', 'calling']);
+    state.dayReservations = data || [];
+  }
+  const { data: chData } = await db.from('custom_hours').select('*').eq('date', state.selectedDate)
+    .or(`barber.is.null,barber.eq.${state.selectedBarber?.name || ''}`);
   state.customHours = chData || [];
+  const isFri = state.selectedDate && new Date(state.selectedDate).getDay() === 5;
+  const extra = (state.customHours || []).filter(h => h.type === 'extra');
+  const extraSlots = [];
+  extra.forEach(h => {
+    let [sh, sm] = h.time_start.slice(0,5).split(':').map(Number);
+    const [eh, em] = h.time_end.slice(0,5).split(':').map(Number);
+    if (sm < 15) sm = 0;
+    else if (sm < 45) sm = 30;
+    else { sh++; sm = 0; }
+    while (sh * 60 + sm < eh * 60 + em) {
+      extraSlots.push(`${String(sh % 24).padStart(2,'0')}:${String(sm).padStart(2,'0')}`);
+      sm += 30; if (sm >= 60) { sh++; sm -= 60; }
+    }
+  });
+  const slotList = [...new Set([...(isFri ? [...ALL_SLOTS, '14:15'] : ALL_SLOTS), ...extraSlots])].sort();
+  state.bookedSlots = buildBookedSlotsFromReservations(state.dayReservations || [], slotList);
   renderSlots();
 }
 
@@ -1311,11 +1375,13 @@ function renderSlots() {
 
   const closingMins = 22 * 60 + 30; // 22:30 fermeture réelle
   // Extra hours might extend closing — find max closing from extras
-  const maxClosing = extra.length > 0 
+  let maxClosing = extra.length > 0 
     ? Math.max(closingMins, ...extra.map(e => parseInt(e.time_end.slice(0,2)) * 60 + parseInt(e.time_end.slice(3,5))))
     : closingMins;
+  // Dernier créneau 22:30 : autoriser au moins un bloc de 45 min
+  maxClosing = Math.max(maxClosing, parseTimeToMins('22:30') + SLOT_BLOCK_MINS);
 
-  // Filter: slot must exist + service must END at or before closing (22:00)
+  // Filter: slot must exist + service must END at or before closing
   const availableSlots = validSlots.filter(s => {
     const slotMins = parseInt(s.slice(0,2)) * 60 + parseInt(s.slice(3,5));
     return slotMins + serviceDuration <= maxClosing;
@@ -1324,14 +1390,8 @@ function renderSlots() {
   grid.innerHTML = availableSlots.map(s => {
     const slotMins = parseInt(s.slice(0,2)) * 60 + parseInt(s.slice(3,5));
 
-    // Check: all occupied slots must be free
-    let isBooked = false;
-    for (let i = 0; i < slotsNeeded; i++) {
-      const checkMins = slotMins + i * 45;
-      const checkH = String(Math.floor(checkMins / 60) % 24).padStart(2,'0');
-      const checkM = String(checkMins % 60).padStart(2,'0');
-      if (state.bookedSlots.includes(`${checkH}:${checkM}`)) { isBooked = true; break; }
-    }
+    let isBooked = (state.dayReservations || []).some(r => slotOverlapsReservation(s, r));
+    if (!isBooked) isBooked = state.bookedSlots.includes(s);
 
     const isSelected = state.selectedTime === s;
     return `<div class="slot ${isBooked?'booked':''} ${isSelected?'selected':''}" onclick="${isBooked?'':'selectSlot(\''+s+'\')'}">${s}</div>`;
@@ -2215,7 +2275,8 @@ async function refreshDynamicData() {
     SERVICES = servicesRes.data.map(s => ({
       id: s.id, name: s.name, emoji: s.emoji || '✂️',
       category: s.category, duration: s.duration,
-      price: s.price, img: s.image_url,
+      price: formatServicePriceFromDb(s.price),
+      img: s.image_url,
       durationMins: s.duration_mins || 45,
       categoryLogo: s.category_logo || null,
       description: s.description || null
