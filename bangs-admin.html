@@ -1223,6 +1223,9 @@ let BARBERS = [
   { id:4, name:'Islem', emoji:'⭐', photo:'https://i.ibb.co/vCsBNq5k/5888968061031747258.jpg', instagram:'barber_bangs_dz', speciality:'Coupe & Soin' },
 ];
 
+// Initialize service price cache with initial SERVICES
+updateServicesPriceCache();
+
 // ── TIME SLOTS ──
 const ALL_SLOTS = [
   '10:30','11:15','12:00','12:45','13:30','14:15',
@@ -1247,6 +1250,44 @@ let state = {
   blockedDates: [],
   customHours: [],
 };
+
+// ── SERVICE PRICE CACHE ──
+let servicesPriceCache = {}; // name -> price mapping for fast lookup
+
+function getServicePrice(name) {
+  const n = (name || '').trim();
+  if (!n) return null;
+  
+  // First try exact match in cache
+  if (servicesPriceCache[n]) return servicesPriceCache[n];
+  
+  // Try case-insensitive match in cache
+  const cacheKey = Object.keys(servicesPriceCache).find(k => 
+    k.toLowerCase() === n.toLowerCase()
+  );
+  if (cacheKey) return servicesPriceCache[cacheKey];
+  
+  // Try normalized match (remove spaces)
+  const normalized = n.replace(/\s+/g, '').toLowerCase();
+  const normalizedKey = Object.keys(servicesPriceCache).find(k =>
+    k.replace(/\s+/g, '').toLowerCase() === normalized
+  );
+  if (normalizedKey) return servicesPriceCache[normalizedKey];
+  
+  // Fall back to searching SERVICES array
+  const service = findServiceByName(n);
+  return service?.price || null;
+}
+
+function updateServicesPriceCache() {
+  servicesPriceCache = {};
+  if (!SERVICES || SERVICES.length === 0) return;
+  SERVICES.forEach(s => {
+    if (s.name && s.price) {
+      servicesPriceCache[s.name] = s.price;
+    }
+  });
+}
 
 // ── NAVIGATION ──
 function showPage(p) {
@@ -1325,7 +1366,13 @@ function getTotalPriceTextFromReservationService(serviceStr) {
   if (!serviceStr || !String(serviceStr).trim()) return '—';
   const parts = parseServiceNames(serviceStr);
   if (!parts.length) return '—';
-  const objs = parts.map(name => findServiceByName(name) || { price: '' });
+  
+  // Use cache-aware lookup for each service
+  const objs = parts.map(name => {
+    const price = getServicePrice(name);
+    return { price: price || '' };
+  });
+  
   return computePriceSummaryText(objs);
 }
 
@@ -2607,6 +2654,7 @@ async function refreshDynamicData() {
       categoryLogo: s.category_logo || null,
       description: s.description || null
     }));
+    updateServicesPriceCache();
   }
   populateAdminSelects();
   // Re-render booking page if open
