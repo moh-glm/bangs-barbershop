@@ -2265,7 +2265,7 @@ function buildTVGridSection(all, opts) {
       const isConfirmed = rdv?.status === 'confirmed';
       const showRdv = !!rdv;
       const isSlotStart = showRdv && parseTimeToMins(rdv.reservation_time) === parseTimeToMins(slot);
-      const tvPrice = showRdv && isSlotStart ? getTotalPriceTextFromReservationService(rdv.service) : '';
+      const tvPrice = showRdv ? getTotalPriceTextFromReservationService(rdv.service) : '';
       const phoneLine = showRdv && isSlotStart ? tvPhoneLine(rdv) : '';
       const canCancel = opts.allowCancel && showRdv && isSlotStart && (rdv.status === 'confirmed' || rdv.status === 'calling');
 
@@ -2292,6 +2292,8 @@ function buildTVGridSection(all, opts) {
           ` : `
             <div style="font-size:.7rem;font-weight:600;color:${isConfirmed ? '#fff' : '#0f172a'};opacity:.9">▸ ${tvClientLabel(rdv)}</div>
             <div style="font-size:.55rem;color:${isConfirmed ? 'rgba(255,255,255,0.7)' : 'rgba(0,0,0,0.4)'}">Occupé</div>
+            ${tvPrice ? `<div style="font-size:.58rem;font-weight:600;color:${isCalling ? '#fef08a' : isConfirmed ? '#e0f2fe' : '#0f172a'};margin-top:.08rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">💰 ${tvPrice}</div>` : ''}
+            ${isConfirmed && tvPrice.includes('À confirmer') ? `<div style="font-size:.55rem;color:#bfdbfe;margin-top:.08rem">📋 À confirmer</div>` : ''}
           `) : ''}
         </div>
       `;
