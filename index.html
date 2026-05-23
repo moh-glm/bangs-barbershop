@@ -864,14 +864,45 @@ function formatServicePriceFromDb(price) {
   return n ? `${n.toLocaleString('fr-FR')} DA` : 'À confirmer';
 }
 
+function normalizeServiceNameForRules(name) {
+  return String(name || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+}
+
+function isProteinService(service) {
+  const name = normalizeServiceNameForRules(service?.name || service);
+  return name.includes('proteine') || name.includes('prot');
+}
+
+function isHaircutService(service) {
+  const name = normalizeServiceNameForRules(service?.name || service);
+  const category = normalizeServiceNameForRules(service?.category || '');
+  return category === 'coupe' || /(coupe|fade|degrade|wolf)/.test(name);
+}
+
+function isBeardService(service) {
+  const name = normalizeServiceNameForRules(service?.name || service);
+  const category = normalizeServiceNameForRules(service?.category || '');
+  return category === 'barbe' || name.includes('barbe');
+}
+
+function getDurationForServices(serviceList) {
+  const services = (serviceList || []).filter(Boolean);
+  const hasProtein = services.some(isProteinService);
+  const hasHaircut = services.some(isHaircutService);
+  const hasBeard = services.some(isBeardService);
+  if (hasProtein && (hasHaircut || hasBeard)) return 90;
+  return services.reduce((sum, s) => sum + (s.durationMins || 45), 0);
+}
+
 function getServiceDurationFromString(serviceStr) {
+  const exactService = findServiceByName(serviceStr);
+  if (exactService) return getDurationForServices([exactService]) || exactService.durationMins || 45;
   const serviceNames = parseServiceNames(serviceStr);
-  let dur = 0;
-  serviceNames.forEach(name => {
-    const svc = findServiceByName(name);
-    dur += svc?.durationMins || 45;
-  });
-  return dur || 45;
+  const services = serviceNames.map(name => findServiceByName(name) || { name, durationMins: 45 });
+  return getDurationForServices(services) || 45;
 }
 
 function reservationOverlaps(existing, startMins, durationMins) {
@@ -1018,7 +1049,7 @@ let openCategory = null;
 let expandedService = null;
 
 function getTotalDuration() {
-  return state.selectedServices.reduce((sum, s) => sum + (s.durationMins || 45), 0);
+  return getDurationForServices(state.selectedServices);
 }
 
 function computePriceSummaryText(serviceList) {
@@ -1046,6 +1077,10 @@ function getSummaryPriceText() {
 
 function getTotalPriceTextFromReservationService(serviceStr) {
   if (!serviceStr || !String(serviceStr).trim()) return '—';
+  const exactService = findServiceByName(serviceStr);
+  if (exactService && parseServicePrice(exactService.price)) {
+    return computePriceSummaryText([exactService]);
+  }
   const parts = parseServiceNames(serviceStr);
   if (!parts.length) return '—';
   const objs = parts.map(name => findServiceByName(name) || { price: '' });
