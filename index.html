@@ -876,38 +876,66 @@ function isProteinService(service) {
   return name.includes('proteine') || name.includes('prot');
 }
 
+function isExcludedHairCareService(service) {
+  const name = normalizeServiceNameForRules(service?.name || service);
+  return /(brushing|coloration)/.test(name);
+}
+
+function isHairCareService(service) {
+  if (isExcludedHairCareService(service)) return false;
+  const name = normalizeServiceNameForRules(service?.name || service);
+  const category = normalizeServiceNameForRules(service?.category || '');
+  return isProteinService(service) ||
+    /soins?\s*cheveux/.test(category) ||
+    (category.includes('soin') && category.includes('cheveux')) ||
+    /(soin|hair\s*care|traitement|keratine|lissage|botox|vitta|coconut|liss)/.test(name);
+}
+
 function isHaircutService(service) {
   const name = normalizeServiceNameForRules(service?.name || service);
   const category = normalizeServiceNameForRules(service?.category || '');
-  return category === 'coupe' || /(coupe|fade|degrade|wolf)/.test(name);
+  return category === 'coupe' || /(coupe|cut|buzz|fade|degrade|wolf|taper|crop|middle\s*part|side\s*part|classic|moderne|coiffure)/.test(name);
 }
 
 function isBeardService(service) {
   const name = normalizeServiceNameForRules(service?.name || service);
   const category = normalizeServiceNameForRules(service?.category || '');
-  return category === 'barbe' || name.includes('barbe');
+  return category === 'barbe' || /(barbe|beard|stubble|shave|rasage|moustache)/.test(name);
 }
 
 function getDurationForServices(serviceList) {
   const services = (serviceList || []).filter(Boolean);
-  const hasProtein = services.some(isProteinService);
+  const hasHairCare = services.some(isHairCareService);
   const hasHaircut = services.some(isHaircutService);
   const hasBeard = services.some(isBeardService);
-  if (hasProtein && (hasHaircut || hasBeard)) return 90;
+  if (hasHairCare && (hasHaircut || hasBeard)) return 90;
   return services.reduce((sum, s) => sum + (s.durationMins || 45), 0);
+}
+
+function getServiceDurationMins(service) {
+  const numeric = parseInt(service?.durationMins, 10);
+  if (!isNaN(numeric) && numeric > 0) return numeric;
+  return getDurationForServices([service]) || 45;
 }
 
 function getServiceDurationFromString(serviceStr) {
   const exactService = findServiceByName(serviceStr);
-  if (exactService) return getDurationForServices([exactService]) || exactService.durationMins || 45;
+  if (exactService) return getServiceDurationMins(exactService);
   const serviceNames = parseServiceNames(serviceStr);
   const services = serviceNames.map(name => findServiceByName(name) || { name, durationMins: 45 });
   return getDurationForServices(services) || 45;
 }
 
+function getReservationDurationMins(reservation) {
+  const numeric = parseInt(reservation?.duration_mins, 10);
+  const fromService = getServiceDurationFromString(reservation?.service);
+  if (!isNaN(numeric) && numeric > 0) return Math.max(numeric, fromService);
+  return fromService;
+}
+
 function reservationOverlaps(existing, startMins, durationMins) {
   const exStart = parseTimeToMins(existing.reservation_time);
-  const exDur = getServiceDurationFromString(existing.service);
+  const exDur = getReservationDurationMins(existing);
   const endMins = startMins + durationMins;
   const exEnd = exStart + exDur;
   return startMins < exEnd && exStart < endMins;
@@ -918,7 +946,7 @@ function slotOverlapsReservation(slot, reservation) {
   const slotStart = parseTimeToMins(slot);
   const slotEnd = slotStart + SLOT_BLOCK_MINS;
   const resStart = parseTimeToMins(reservation.reservation_time);
-  const resEnd = resStart + getServiceDurationFromString(reservation.service);
+  const resEnd = resStart + getReservationDurationMins(reservation);
   return slotStart < resEnd && resStart < slotEnd;
 }
 
@@ -934,7 +962,7 @@ function buildBookedSlotsFromReservations(reservations, slotList) {
 
 async function fetchActiveReservations(date, barber) {
   const { data } = await db.from('reservations')
-    .select('reservation_time, service')
+    .select('reservation_time, service, duration_mins')
     .eq('reservation_date', date)
     .eq('barber', barber)
     .in('status', ['confirmed', 'calling']);
@@ -1290,7 +1318,7 @@ async function selectDate(dateStr) {
   document.getElementById('slots-grid').innerHTML = '<div class="loader"><div class="spinner"></div></div>';
   // Load booked slots + custom hours together
   const [slotsRes, chRes] = await Promise.all([
-    db.from('reservations').select('reservation_time, service, status')
+    db.from('reservations').select('reservation_time, service, status, duration_mins')
       .eq('reservation_date', dateStr)
       .eq('barber', state.selectedBarber?.name || '')
       .neq('status', 'cancelled')
@@ -1323,7 +1351,7 @@ async function selectDate(dateStr) {
 
 async function loadAndRenderSlots() {
   if (state.selectedDate && state.selectedBarber?.name) {
-    const { data } = await db.from('reservations').select('reservation_time, service, status')
+    const { data } = await db.from('reservations').select('reservation_time, service, status, duration_mins')
       .eq('reservation_date', state.selectedDate)
       .eq('barber', state.selectedBarber.name)
       .neq('status', 'cancelled')
@@ -1576,7 +1604,8 @@ async function confirmBooking() {
       reservation_date: state.selectedDate,
       reservation_time: state.selectedTime,
       status: 'confirmed',
-      daily_ticket: dailyTicket
+      daily_ticket: dailyTicket,
+      duration_mins: totalDur
     }).select('id, daily_ticket').single();
     insertData = res.data;
     insertError = res.error;
@@ -2315,7 +2344,7 @@ async function refreshDynamicData() {
       category: s.category, duration: s.duration,
       price: formatServicePriceFromDb(s.price),
       img: s.image_url,
-      durationMins: s.duration_mins || 45,
+      durationMins: getServiceDurationMins({ name: s.name, category: s.category, durationMins: s.duration_mins }),
       categoryLogo: s.category_logo || null,
       description: s.description || null
     }));
@@ -2366,7 +2395,7 @@ document.getElementById('btn-walkin-confirm') && document.getElementById('btn-wa
   const time = document.getElementById('wi-time').value;
   const today = getToday();
   const svc = SERVICES.find(s => s.name === service);
-  const durationMins = svc?.durationMins || 45;
+  const durationMins = getServiceDurationMins(svc || { name: service });
 
   if(!name || !barber || !service) {
     showToast('Remplissez tous les champs ⚠️', 'error');
@@ -2421,7 +2450,8 @@ document.getElementById('btn-walkin-confirm') && document.getElementById('btn-wa
       reservation_date: today,
       reservation_time: time,
       status: 'confirmed',
-      daily_ticket: wiTicket
+      daily_ticket: wiTicket,
+      duration_mins: durationMins
     });
     error = res.error;
   }
