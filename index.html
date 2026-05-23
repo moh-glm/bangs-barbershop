@@ -3,9 +3,51 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<!-- ▼ Remplace par ton URL réelle après déploiement Vercel (ex: https://bangs-xxxxx.vercel.app ou https://bangs-dz.com) -->
+<script>window.BANGS_SITE_URL = 'https://bangs-dz.com';</script>
+<link rel="canonical" href="https://bangs-dz.com/">
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#000000">
-<title>BANGS Barber Shop</title>
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="googlebot" content="index, follow">
+<meta name="description" content="BANGS Barber Shop — salon de coiffure homme en Algérie. Réservation en ligne : coupe, dégradé, fade, barbe, soins. Ouvert 6j/7 de 10h à 22h30. @barber_bangs_dz">
+<meta name="keywords" content="BANGS, barbier, barber shop, coiffure homme, réservation coiffeur, dégradé, fade, barbe, Algérie, barber_bangs_dz">
+<meta name="author" content="BANGS Barber Shop">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_DZ">
+<meta property="og:site_name" content="BANGS Barber Shop">
+<meta property="og:title" content="BANGS Barber Shop — Réservation en ligne">
+<meta property="og:description" content="Réservez votre coupe chez BANGS : coiffeurs pro, créneaux en ligne, file d'attente live. 10h–22h30, 6j/7.">
+<meta property="og:url" content="https://bangs-dz.com/">
+<meta property="og:image" content="https://i.ibb.co/TM7bCGmD/5888968061031747260-1.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="BANGS Barber Shop">
+<meta name="twitter:description" content="Réservation en ligne — coupe, dégradé, barbe. BANGS Barber Shop.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>%E2%9C%82%EF%B8%8F</text></svg>">
+<title>BANGS Barber Shop — Barbier &amp; réservation en ligne | Algérie</title>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "HairSalon",
+  "name": "BANGS Barber Shop",
+  "alternateName": "BANGS",
+  "description": "Salon de coiffure homme — réservation en ligne, coupe, dégradé, barbe et soins.",
+  "url": "https://bangs-dz.com/",
+  "telephone": "+213551258141",
+  "openingHoursSpecification": [
+    { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Saturday","Sunday"], "opens": "10:00", "closes": "22:30" },
+    { "@type": "OpeningHoursSpecification", "dayOfWeek": "Friday", "opens": "14:15", "closes": "22:30" }
+  ],
+  "sameAs": [
+    "https://www.instagram.com/barber_bangs_dz",
+    "https://facebook.com/profile.php?id=100054530256562",
+    "https://maps.app.goo.gl/JEtZ6weUBzZep1VP6"
+  ],
+  "address": { "@type": "PostalAddress", "addressCountry": "DZ" },
+  "priceRange": "$$",
+  "image": "https://i.ibb.co/TM7bCGmD/5888968061031747260-1.jpg"
+}
+</script>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <style>
@@ -226,7 +268,7 @@ body {
 }
 .slot:hover:not(.booked) { border-color:#111111; background:#e5e5e5; }
 .slot.selected { background:#111111; border-color:#000; color:#ffffff; }
-.slot.booked { background:#e8e8e8; color:rgba(0,0,0,0.2); cursor:not-allowed; text-decoration:line-through; }
+.slot.booked { background:#1e293b; color:#fff; cursor:not-allowed; text-decoration:line-through; border-color:#0f172a; font-weight:600; }
 
 /* Form */
 .form-group { margin-bottom:1.2rem; }
@@ -315,6 +357,12 @@ body {
 .contact-icon { width:38px; height:38px; background:rgba(0,0,0,0.08); border:1px solid rgba(0,0,0,0.15); display:flex; align-items:center; justify-content:center; font-size:1.1rem; flex-shrink:0; }
 .contact-lbl { font-size:.6rem; color:rgba(255,255,255,0.35); text-transform:uppercase; letter-spacing:.1em; margin-bottom:.2rem; }
 .contact-val { font-size:.85rem; font-weight:500; }
+.home-contact { width:100%; max-width:420px; margin-top:1.2rem; padding:0 1rem; box-sizing:border-box; }
+.home-contact .contact-lbl { color:rgba(0,0,0,0.4); }
+.seo-intro {
+  max-width:420px; margin:1rem auto 0; padding:0 1rem;
+  font-size:.78rem; line-height:1.55; color:rgba(0,0,0,0.5); text-align:center;
+}
 
 /* ── LOADER ── */
 .loader { display:flex; justify-content:center; padding:2rem; }
@@ -332,16 +380,6 @@ body {
 .toast.success { background:#1a4a2a; border:1px solid #2a7a4a; color:#cccccc; }
 .toast.error { background:#4a1a1a; border:1px solid #7a2a2a; color:#ffaaaa; }
 
-/* ── ADMIN CARDS ── */
-.admin-card {
-  background:#ffffff; border:1px solid var(--border); padding:1.2rem;
-  border-left:3px solid #000000;
-}
-.admin-card-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:.8rem; }
-.admin-service { font-weight:600; font-size:.95rem; margin-bottom:.3rem; }
-.admin-datetime { font-size:.7rem; color:#111111; }
-.admin-client { display:flex; justify-content:space-between; font-size:.75rem; color:rgba(0,0,0,0.5); margin-bottom:.8rem; }
-.admin-actions { display:flex; gap:.6rem; }
 .btn-cancel { flex:1; padding:.6rem; background:rgba(255,100,100,0.1); border:1px solid rgba(255,100,100,0.3); color:#ff8080; font-size:.7rem; cursor:pointer; font-family:'DM Sans',sans-serif; }
 .btn-delete { flex:1; padding:.6rem; background:rgba(255,50,50,0.1); border:1px solid rgba(255,50,50,0.3); color:#ff5555; font-size:.7rem; cursor:pointer; font-family:'DM Sans',sans-serif; }
 .bc-status.cancelled { background:rgba(255,100,100,0.1); border-color:rgba(255,100,100,0.3); color:#ff8080; }
@@ -409,6 +447,12 @@ body {
   }
 </style>
 
+<noscript>
+  <div style="display:block;padding:1rem;background:#fff3cd;color:#664d03;text-align:center;font-family:sans-serif">
+    BANGS Barber Shop — activez JavaScript pour réserver en ligne, ou appelez le 0551 258 141.
+  </div>
+</noscript>
+
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
 
@@ -421,6 +465,13 @@ body {
     <p class="hero-sub">Barber Shop</p>
     <div class="hero-divider"></div>
     <p class="hero-desc">Style · Précision · Excellence</p>
+    <p class="seo-intro">
+      <strong>BANGS Barber Shop</strong> — barbier et coiffure homme en Algérie.
+      Réservez en ligne votre <em>coupe</em>, <em>dégradé</em>, <em>fade</em> ou <em>barbe</em>
+      avec Younes, Mohamed, Nadir ou Islem. Ouvert 6&nbsp;jours sur&nbsp;7, 10h–22h30.
+      Tél. <a href="tel:+213551258141" style="color:inherit">0551&nbsp;258&nbsp;141</a>
+      · <a href="https://www.instagram.com/barber_bangs_dz" target="_blank" rel="noopener noreferrer" style="color:inherit">@barber_bangs_dz</a>
+    </p>
     <button class="btn-primary" id="btn-hero">
       ✂ Réserver maintenant
     </button>
@@ -446,6 +497,25 @@ body {
         <div class="val">6j/7</div>
         <div class="lbl">Disponible</div>
       </div>
+    </div>
+    <p style="font-size:.55rem;letter-spacing:.28em;color:rgba(0,0,0,0.45);text-transform:uppercase;margin:1rem 0 .65rem;text-align:center;width:100%">Contact & réseaux</p>
+    <div class="home-contact contact-list">
+      <a href="tel:0551258141" class="contact-card">
+        <div class="contact-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="white"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24 11.47 11.47 0 003.58.57 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1 11.47 11.47 0 00.57 3.58 1 1 0 01-.25 1.01z"/></svg></div>
+        <div><div class="contact-lbl">Téléphone</div><div class="contact-val">0551 258 141</div></div>
+      </a>
+      <a href="https://www.instagram.com/barber_bangs_dz?igsh=Y3dmNm9wZTM4cG1q" target="_blank" rel="noopener noreferrer" class="contact-card">
+        <div class="contact-icon" style="background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);border:none"><svg viewBox="0 0 24 24" width="20" height="20" fill="white"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 1.366.062 2.633.334 3.608 1.308.975.975 1.246 2.242 1.308 3.608.058 1.266.07 1.646.07 4.85s-.012 3.584-.07 4.85c-.062 1.366-.334 2.633-1.308 3.608-.975.975-2.242 1.246-3.608 1.308-1.266.058-1.646.07-4.85.07s-3.584-.012-4.85-.07c-1.366-.062-2.633-.334-3.608-1.308-.975-.975-1.246-2.242-1.308-3.608C2.175 15.584 2.163 15.204 2.163 12s.012-3.584.07-4.85c.062-1.366.334-2.633 1.308-3.608.975-.975 2.242-1.246 3.608-1.308 1.266-.058 1.646-.07 4.85-.07zm0-2.163c-3.259 0-3.667.014-4.947.072-1.613.074-3.067.388-4.186 1.507C1.747 2.699 1.433 4.153 1.359 5.766 1.3 7.046 1.287 7.454 1.287 12c0 4.546.013 4.954.072 6.234.074 1.613.388 3.067 1.507 4.186 1.119 1.119 2.573 1.433 4.186 1.507 1.28.059 1.688.072 4.947.072s3.667-.013 4.947-.072c1.613-.074 3.067-.388 4.186-1.507 1.119-1.119 1.433-2.573 1.507-4.186.059-1.28.072-1.688.072-4.947s-.013-3.667-.072-4.947c-.074-1.613-.388-3.067-1.507-4.186C19.214 1.675 17.76 1.361 16.147 1.287 14.867 1.228 14.459 1.215 12 1.215zm0 5.838a4.947 4.947 0 100 9.894 4.947 4.947 0 000-9.894zm0 8.162a3.215 3.215 0 110-6.43 3.215 3.215 0 010 6.43zm6.406-11.845a1.155 1.155 0 100 2.31 1.155 1.155 0 000-2.31z"/></svg></div>
+        <div><div class="contact-lbl">Instagram</div><div class="contact-val">@barber_bangs_dz</div></div>
+      </a>
+      <a href="https://facebook.com/profile.php?id=100054530256562&mibextid=LQQJ4d" target="_blank" rel="noopener noreferrer" class="contact-card">
+        <div class="contact-icon" style="background:#1877f2;border:none"><svg viewBox="0 0 24 24" width="20" height="20" fill="white"><path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073c0 6.027 4.388 11.024 10.125 11.927v-8.437H7.078v-3.49h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953h-1.514c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.49h-2.796v8.437C19.612 23.097 24 18.1 24 12.073z"/></svg></div>
+        <div><div class="contact-lbl">Facebook</div><div class="contact-val">BANGS Barber Shop</div></div>
+      </a>
+      <a href="https://maps.app.goo.gl/JEtZ6weUBzZep1VP6" target="_blank" rel="noopener noreferrer" class="contact-card">
+        <div class="contact-icon" style="background:white;border:none"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="#4285F4" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle fill="white" cx="12" cy="9" r="2.5"/></svg></div>
+        <div><div class="contact-lbl">Google Maps</div><div class="contact-val">Notre adresse</div></div>
+      </a>
     </div>
   </div>
 
@@ -570,263 +640,14 @@ body {
       </div>
       <div class="hours-row">
         <span class="hours-day">Vendredi</span>
-        <span class="hours-time">15:00 – 22:30</span>
+        <span class="hours-time">14:15 – 22:30</span>
       </div>
     </div>
-    <p style="font-size:.6rem;letter-spacing:.3em;color:#111111;text-transform:uppercase;margin-bottom:.8rem">Contact</p>
-    <div class="contact-list">
-      <a href="tel:0551258141" class="contact-card">
-        <div class="contact-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="white"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24 11.47 11.47 0 003.58.57 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1 11.47 11.47 0 00.57 3.58 1 1 0 01-.25 1.01z"/></svg></div>
-        <div><div class="contact-lbl">Téléphone</div><div class="contact-val">0551 258 141</div></div>
-      </a>
-      <a href="https://www.instagram.com/barber_bangs_dz?igsh=Y3dmNm9wZTM4cG1q" target="_blank" class="contact-card">
-        <div class="contact-icon" style="background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);border:none"><svg viewBox="0 0 24 24" width="20" height="20" fill="white"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 1.366.062 2.633.334 3.608 1.308.975.975 1.246 2.242 1.308 3.608.058 1.266.07 1.646.07 4.85s-.012 3.584-.07 4.85c-.062 1.366-.334 2.633-1.308 3.608-.975.975-2.242 1.246-3.608 1.308-1.266.058-1.646.07-4.85.07s-3.584-.012-4.85-.07c-1.366-.062-2.633-.334-3.608-1.308-.975-.975-1.246-2.242-1.308-3.608C2.175 15.584 2.163 15.204 2.163 12s.012-3.584.07-4.85c.062-1.366.334-2.633 1.308-3.608.975-.975 2.242-1.246 3.608-1.308 1.266-.058 1.646-.07 4.85-.07zm0-2.163c-3.259 0-3.667.014-4.947.072-1.613.074-3.067.388-4.186 1.507C1.747 2.699 1.433 4.153 1.359 5.766 1.3 7.046 1.287 7.454 1.287 12c0 4.546.013 4.954.072 6.234.074 1.613.388 3.067 1.507 4.186 1.119 1.119 2.573 1.433 4.186 1.507 1.28.059 1.688.072 4.947.072s3.667-.013 4.947-.072c1.613-.074 3.067-.388 4.186-1.507 1.119-1.119 1.433-2.573 1.507-4.186.059-1.28.072-1.688.072-4.947s-.013-3.667-.072-4.947c-.074-1.613-.388-3.067-1.507-4.186C19.214 1.675 17.76 1.361 16.147 1.287 14.867 1.228 14.459 1.215 12 1.215zm0 5.838a4.947 4.947 0 100 9.894 4.947 4.947 0 000-9.894zm0 8.162a3.215 3.215 0 110-6.43 3.215 3.215 0 010 6.43zm6.406-11.845a1.155 1.155 0 100 2.31 1.155 1.155 0 000-2.31z"/></svg></div>
-        <div><div class="contact-lbl">Instagram</div><div class="contact-val">@barber_bangs_dz</div></div>
-      </a>
-      <a href="https://facebook.com/profile.php?id=100054530256562&mibextid=LQQJ4d" target="_blank" class="contact-card">
-        <div class="contact-icon" style="background:#1877f2;border:none"><svg viewBox="0 0 24 24" width="20" height="20" fill="white"><path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073c0 6.027 4.388 11.024 10.125 11.927v-8.437H7.078v-3.49h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953h-1.514c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.49h-2.796v8.437C19.612 23.097 24 18.1 24 12.073z"/></svg></div>
-        <div><div class="contact-lbl">Facebook</div><div class="contact-val">BANGS Barber Shop</div></div>
-      </a>
-      <a href="https://maps.app.goo.gl/JEtZ6weUBzZep1VP6" target="_blank" class="contact-card">
-        <div class="contact-icon" style="background:white;border:none"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="#4285F4" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle fill="white" cx="12" cy="9" r="2.5"/></svg></div>
-        <div><div class="contact-lbl">Google Maps</div><div class="contact-val">Notre adresse</div></div>
-      </a>
-    </div>
+    <p style="font-size:.75rem;color:rgba(0,0,0,0.45);margin-top:1rem;line-height:1.4">Téléphone, Instagram, Facebook et Google Maps sont affichés sur la page d’accueil.</p>
   </div>
 </div>
 
-<!-- PAGE: ADMIN -->
-<div class="page" id="page-admin">
-  <!-- Login -->
-  <div id="admin-login" style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:2rem;text-align:center">
-    <div style="font-size:2.5rem;margin-bottom:1rem">🔐</div>
-    <p style="font-size:.6rem;letter-spacing:.35em;color:#111111;text-transform:uppercase;margin-bottom:.5rem">Admin | إدارة</p>
-    <h2 style="font-family:'Playfair Display',serif;font-size:1.8rem;margin-bottom:2rem">BANGS Dashboard</h2>
-    <input class="form-input" id="inp-admin-pass" type="password" placeholder="Mot de passe | كلمة المرور" style="max-width:300px;margin-bottom:1rem;text-align:center">
-    <div id="admin-error" style="display:none;color:#ff6b6b;font-size:.75rem;margin-bottom:1rem">❌ Mot de passe incorrect | كلمة المرور خاطئة</div>
-    <button class="btn-next" id="btn-admin-login" style="max-width:300px">Entrer | دخول</button>
-  </div>
-
-  <!-- Dashboard -->
-  <div id="admin-dashboard" style="display:none;padding-bottom:calc(6rem + env(safe-area-inset-bottom))">
-    <div class="page-header" style="display:flex;justify-content:space-between;align-items:center">
-      <div>
-        <div class="label">Admin | إدارة</div>
-        <h1>Dashboard</h1>
-      </div>
-      <div style="display:flex;gap:.8rem">
-        <button id="btn-tv-mode" style="background:rgba(0,0,0,0.08);border:1px solid rgba(0,0,0,0.2);color:#111111;padding:.5rem .8rem;cursor:pointer;font-size:.8rem">📺 TV</button>
-        <button id="btn-stats-mode" style="background:rgba(167,139,250,0.15);border:1px solid rgba(167,139,250,0.4);color:#a78bfa;padding:.5rem .8rem;cursor:pointer;font-size:.8rem">📊 Stats</button>
-        <button id="btn-admin-refresh" style="background:none;border:1px solid var(--border);color:#111111;padding:.5rem .8rem;cursor:pointer;font-size:.8rem">↻</button>
-        <button id="btn-admin-logout" style="background:none;border:1px solid rgba(255,100,100,0.3);color:#ff8080;padding:.5rem .8rem;cursor:pointer;font-size:.7rem">Quitter | خروج</button>
-      </div>
-    </div>
-
-    <!-- Stats -->
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;padding:1.5rem 1.5rem 0">
-      <div style="background:#ffffff;border:1px solid var(--border);padding:1.2rem;text-align:center;border-top:2px solid #000000">
-        <div style="font-family:'Playfair Display',serif;font-size:2rem;color:#000000" id="stat-today">0</div>
-        <div style="font-size:.6rem;letter-spacing:.1em;color:rgba(0,0,0,0.4);text-transform:uppercase;margin-top:.3rem">Aujourd'hui | اليوم</div>
-      </div>
-      <div style="background:#ffffff;border:1px solid var(--border);padding:1.2rem;text-align:center;border-top:2px solid #222222">
-        <div style="font-family:'Playfair Display',serif;font-size:2rem;color:#444444" id="stat-total">0</div>
-        <div style="font-size:.6rem;letter-spacing:.1em;color:rgba(0,0,0,0.4);text-transform:uppercase;margin-top:.3rem">Total | الكل</div>
-      </div>
-    </div>
-
-    <!-- Congés -->
-    <div style="padding:.8rem 1.5rem;font-size:.6rem;letter-spacing:.3em;color:#ff8080;text-transform:uppercase;margin-top:.5rem">🗓 Congés | أيام العطل</div>
-    <div style="padding:0 1.5rem 1rem;display:flex;flex-direction:column;gap:.7rem">
-      <select class="form-input" id="conge-barber" style="font-size:.8rem">
-        <option value="">Tous les coiffeurs</option>
-      </select>
-      <div style="display:flex;gap:.7rem">
-        <input class="form-input" id="conge-date" type="date" style="font-size:.8rem;flex:1">
-        <button id="btn-add-conge" style="background:rgba(255,80,80,0.15);border:1px solid rgba(255,80,80,0.3);color:#ff8080;padding:.9rem 1rem;cursor:pointer;font-size:.8rem;white-space:nowrap">+ Bloquer</button>
-      </div>
-      <div id="conges-list" style="display:flex;flex-direction:column;gap:.5rem"></div>
-    </div>
-
-    <!-- Horaires Custom -->
-    <div style="padding:.8rem 1.5rem;font-size:.6rem;letter-spacing:.3em;color:#80cfff;text-transform:uppercase;margin-top:.5rem">⏰ Horaires Custom | أوقات مخصصة</div>
-    <div style="padding:0 1.5rem 1rem;display:flex;flex-direction:column;gap:.7rem">
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.7rem">
-        <input class="form-input" id="ch-date" type="date" style="font-size:.8rem">
-        <select class="form-input" id="ch-type" style="font-size:.8rem;cursor:pointer">
-          <option value="block">🔴 Bloquer heures</option>
-          <option value="extra">🟢 Ajouter heures</option>
-        </select>
-      </div>
-      <select class="form-input" id="ch-barber" style="font-size:.8rem">
-        <option value="">Tous les coiffeurs</option>
-      </select>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.7rem">
-        <div>
-          <label style="font-size:.65rem;color:rgba(0,0,0,0.4);display:block;margin-bottom:.3rem">De</label>
-          <input class="form-input" id="ch-start" type="time" style="font-size:.8rem">
-        </div>
-        <div>
-          <label style="font-size:.65rem;color:rgba(0,0,0,0.4);display:block;margin-bottom:.3rem">À</label>
-          <input class="form-input" id="ch-end" type="time" style="font-size:.8rem">
-        </div>
-      </div>
-      <button id="btn-add-ch" style="background:rgba(128,207,255,0.1);border:1px solid rgba(128,207,255,0.3);color:#80cfff;padding:.9rem;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.8rem">+ Appliquer</button>
-      <div style="font-size:.65rem;color:rgba(0,0,0,0.3);padding:.3rem .2rem">💡 Pour bloquer une nuit entière: faites 2 lignes — ex: 22:00→23:30 pour le jour 1, puis 00:00→03:00 pour le jour suivant</div>
-      <div id="ch-list" style="display:flex;flex-direction:column;gap:.5rem"></div>
-    </div>
-
-    <div style="padding:.8rem 1.5rem;font-size:.6rem;letter-spacing:.3em;color:#111111;text-transform:uppercase;margin-top:.5rem">Réservations | الحجوزات</div>
-
-    <!-- Walk-in button -->
-    <div style="padding:0 1.5rem .8rem;display:flex;gap:.7rem;flex-wrap:wrap">
-      <button id="btn-walkin" style="flex:1;background:rgba(0,0,0,0.08);border:1px solid rgba(0,0,0,0.2);color:#111111;padding:.9rem;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.8rem;font-weight:600;letter-spacing:.15em">
-        👤 + Walk-in
-      </button>
-      <button id="btn-appeler-suivant" style="flex:1;background:rgba(52,211,153,0.15);border:1px solid rgba(52,211,153,0.4);color:#444444;padding:.9rem;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.8rem;font-weight:600">
-        🔔 Appeler suivant
-      </button>
-    </div>
-
-    <!-- Walk-in Modal -->
-    <div id="walkin-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:500;padding:1.5rem;overflow-y:auto">
-      <div style="background:#ffffff;border:1px solid var(--border);border-top:3px solid #000000;padding:1.5rem;max-width:500px;margin:2rem auto">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem">
-          <h2 style="font-family:'Playfair Display',serif;font-size:1.3rem;color:#000000">👤 Walk-in</h2>
-          <button onclick="closeWalkin()" style="background:none;border:none;color:rgba(0,0,0,0.5);font-size:1.2rem;cursor:pointer">✕</button>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Nom client</label>
-          <input class="form-input" id="wi-name" type="text" placeholder="Ex: Ahmed">
-        </div>
-        <div class="form-group">
-          <label class="form-label">Téléphone (optionnel)</label>
-          <input class="form-input" id="wi-phone" type="tel" placeholder="Ex: 0551258141">
-        </div>
-        <div class="form-group">
-          <label class="form-label">Coiffeur</label>
-          <select class="form-input" id="wi-barber">
-            <option value="">Choisir...</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Service</label>
-          <select class="form-input" id="wi-service">
-            <option value="">Choisir...</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Heure</label>
-          <select class="form-input" id="wi-time"></select>
-        </div>
-        <button id="btn-walkin-confirm" class="btn-next" style="margin-top:.5rem">✓ Enregistrer</button>
-      </div>
-    </div>
-    
-    <!-- Admin Products -->
-    <div style="padding:.8rem 1.5rem;font-size:.6rem;letter-spacing:.3em;color:#111111;text-transform:uppercase;margin-top:1rem">🛍 Produits | المنتجات</div>
-    <div style="padding:0 1.5rem 1rem;display:flex;flex-direction:column;gap:.7rem">
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.7rem">
-        <input class="form-input" id="prod-name" type="text" placeholder="Nom produit" style="font-size:.8rem">
-        <input class="form-input" id="prod-price" type="number" placeholder="Prix (DA)" style="font-size:.8rem">
-      </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.7rem">
-        <input class="form-input" id="prod-stock" type="number" placeholder="Stock" style="font-size:.8rem">
-        <input class="form-input" id="prod-desc" type="text" placeholder="Description (opt)" style="font-size:.8rem">
-      </div>
-      <input class="form-input" id="prod-img" type="text" placeholder="URL image (optionnel)" style="font-size:.8rem">
-      <button id="btn-add-product" style="background:rgba(0,0,0,0.06);border:1px solid rgba(0,0,0,0.15);color:#111111;padding:.9rem;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.8rem">+ Ajouter produit</button>
-      <div id="admin-products-list" style="display:flex;flex-direction:column;gap:.5rem"></div>
-    </div>
-
-    <!-- Admin Orders -->
-    <div style="padding:.8rem 1.5rem;font-size:.6rem;letter-spacing:.3em;color:#ffd580;text-transform:uppercase;margin-top:.5rem">📦 Commandes | الطلبات</div>
-    <div id="admin-orders-list" style="padding:0 1.5rem 2rem;display:flex;flex-direction:column;gap:.7rem"></div>
-
-    <!-- Blacklist -->
-    <div style="padding:.8rem 1.5rem;font-size:.6rem;letter-spacing:.3em;color:#ff8080;text-transform:uppercase;margin-top:.5rem">🚫 Blacklist</div>
-    <div style="padding:0 1.5rem .5rem;display:flex;gap:.7rem">
-      <input class="form-input" id="bl-phone" type="tel" placeholder="Numéro à blacklister" style="font-size:.8rem;flex:1">
-      <button id="btn-add-blacklist" style="background:rgba(255,80,80,0.1);border:1px solid rgba(255,80,80,0.3);color:#ff8080;padding:.9rem 1rem;cursor:pointer;font-size:.8rem;white-space:nowrap">🚫 Bloquer</button>
-    </div>
-    <div id="blacklist-list" style="padding:0 1.5rem 1rem;display:flex;flex-direction:column;gap:.5rem"></div>
-
-    <!-- Gestion Coiffeurs -->
-    <div style="padding:.8rem 1.5rem;font-size:.6rem;letter-spacing:.3em;color:#a78bfa;text-transform:uppercase;margin-top:.5rem">💈 Gestion Coiffeurs</div>
-    <div style="padding:0 1.5rem 1rem;display:flex;flex-direction:column;gap:.7rem">
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.7rem">
-        <input class="form-input" id="bc-name" type="text" placeholder="Nom du coiffeur" style="font-size:.8rem">
-        <input class="form-input" id="bc-speciality" type="text" placeholder="Spécialité" style="font-size:.8rem">
-      </div>
-      <input class="form-input" id="bc-photo" type="url" placeholder="URL photo (optionnel)" style="font-size:.8rem">
-      <button id="btn-add-barber" style="background:rgba(167,139,250,0.1);border:1px solid rgba(167,139,250,0.3);color:#a78bfa;padding:.9rem;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.8rem">+ Ajouter coiffeur</button>
-      <div id="barbers-config-list" style="display:flex;flex-direction:column;gap:.5rem"></div>
-    </div>
-
-    <!-- Gestion Services -->
-    <div style="padding:.8rem 1.5rem;font-size:.6rem;letter-spacing:.3em;color:#60a5fa;text-transform:uppercase;margin-top:.5rem">✂️ Gestion Services</div>
-    <div style="padding:0 1.5rem 1rem;display:flex;flex-direction:column;gap:.7rem">
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.7rem">
-        <input class="form-input" id="sc-name" type="text" placeholder="Nom du service" style="font-size:.8rem">
-        <input class="form-input" id="sc-category" type="text" placeholder="Catégorie (ex: Coupe, Barbe...)" style="font-size:.8rem" list="categories-list">
-        <datalist id="categories-list">
-          <option value="Coupe">
-          <option value="Barbe">
-          <option value="Combo">
-          <option value="Soin">
-        </datalist>
-      </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.7rem">
-        <input class="form-input" id="sc-price" type="number" placeholder="Prix en DA (ex: 500)" style="font-size:.8rem" min="0">
-        <input class="form-input" id="sc-duration" type="number" placeholder="Durée en minutes (ex: 45)" style="font-size:.8rem" min="5">
-      </div>
-      <input class="form-input" id="sc-desc" type="text" placeholder="Description du service (optionnel)" style="font-size:.8rem">
-      <div style="font-size:.6rem;color:rgba(0,0,0,0.4);letter-spacing:.1em;text-transform:uppercase;margin-top:.3rem">3 images séparées</div>
-      <input class="form-input" id="sc-cat-logo" type="url" placeholder="① URL logo catégorie (icône header — ex: logo coupe)" style="font-size:.8rem">
-      <input class="form-input" id="sc-emoji" type="url" placeholder="② URL logo service (icône liste — ex: logo wolf cut)" style="font-size:.8rem">
-      <input class="form-input" id="sc-image" type="url" placeholder="③ URL photo service (grande image détails)" style="font-size:.8rem">
-      <button id="btn-add-service" style="background:rgba(96,165,250,0.1);border:1px solid rgba(96,165,250,0.3);color:#60a5fa;padding:.9rem;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.8rem">+ Ajouter service</button>
-      <div id="services-config-list" style="display:flex;flex-direction:column;gap:.5rem"></div>
-    </div>
-
-    <!-- Crédits -->
-    <div style="padding:.8rem 1.5rem;font-size:.6rem;letter-spacing:.3em;color:#34d399;text-transform:uppercase;margin-top:.5rem">💰 Crédits Coiffeurs</div>
-    <div style="padding:0 1.5rem 1rem;display:flex;flex-direction:column;gap:.7rem">
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.7rem">
-        <select class="form-input" id="credit-barber" style="font-size:.8rem">
-          <option value="">Choisir coiffeur...</option>
-        </select>
-        <input class="form-input" id="credit-amount" type="number" placeholder="Montant (DA)" style="font-size:.8rem" min="0">
-      </div>
-      <input class="form-input" id="credit-note" type="text" placeholder="Note (ex: slef 17/03)" style="font-size:.8rem">
-      <button id="btn-add-credit" style="background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);color:#34d399;padding:.9rem;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.8rem;font-weight:600">+ Ajouter crédit</button>
-      <div id="credits-list" style="display:flex;flex-direction:column;gap:.5rem"></div>
-    </div>
-
-    <!-- Historique -->
-    <div style="padding:.8rem 1.5rem;font-size:.6rem;letter-spacing:.3em;color:#f59e0b;text-transform:uppercase;margin-top:.5rem">📋 Historique complet</div>
-    <div style="padding:0 1.5rem .5rem;display:flex;flex-direction:column;gap:.7rem">
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.7rem">
-        <input class="form-input" id="hist-date-from" type="date" style="font-size:.8rem">
-        <input class="form-input" id="hist-date-to" type="date" style="font-size:.8rem">
-      </div>
-      <input class="form-input" id="hist-search" type="text" placeholder="Nom ou numéro téléphone..." style="font-size:.8rem">
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.7rem">
-        <select class="form-input" id="hist-barber" style="font-size:.8rem">
-          <option value="">Tous les coiffeurs</option>
-        </select>
-        <select class="form-input" id="hist-status" style="font-size:.8rem">
-          <option value="">Tous les statuts</option>
-          <option value="confirmed">Confirmé</option>
-          <option value="done">Terminé</option>
-          <option value="cancelled">Annulé</option>
-        </select>
-      </div>
-      <button id="btn-hist-search" style="background:#111111;border:none;color:#ffffff;padding:.9rem;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.8rem;font-weight:600">🔍 Rechercher</button>
-      <div id="hist-summary" style="font-size:.75rem;color:rgba(0,0,0,0.4)"></div>
-      <div id="hist-list" style="display:flex;flex-direction:column;gap:.5rem"></div>
-    </div>
-  </div>
-</div>
+<!-- Admin: ouvrir /bangs-admin.html (accès staff uniquement) -->
 
 <!-- PAGE: REVIEWS -->
 <div class="page" id="page-reviews">
@@ -998,24 +819,113 @@ function getToday() {
   const day = String(d.getDate()).padStart(2,'0');
   return `${y}-${m}-${day}`;
 }
+
+function normalizePhone(phone) {
+  if (!phone || phone === 'Walk-in') return phone;
+  let p = String(phone).replace(/[\s\-\.\(\)]/g, '');
+  if (p.startsWith('+213')) p = '0' + p.slice(4);
+  else if (p.startsWith('213') && p.length >= 12) p = '0' + p.slice(3);
+  else if (p.length === 9 && /^[567]\d{8}$/.test(p)) p = '0' + p;
+  return p;
+}
+
+function parseTimeToMins(timeStr) {
+  if (!timeStr) return 0;
+  const s = String(timeStr).trim();
+  const iso = s.match(/T(\d{1,2}):(\d{2})/);
+  if (iso) return parseInt(iso[1], 10) * 60 + parseInt(iso[2], 10);
+  const m = s.match(/(\d{1,2}):(\d{2})/);
+  if (m) return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+  return 0;
+}
+
+function parseServiceNames(serviceStr) {
+  if (!serviceStr) return [];
+  return String(serviceStr).split(/\s*(?:\+|->|→)\s*/).map(n => n.trim()).filter(Boolean);
+}
+
+function findServiceByName(name) {
+  const n = (name || '').trim();
+  if (!n) return null;
+  return SERVICES.find(s => s.name === n) || SERVICES.find(s => s.name.toLowerCase() === n.toLowerCase());
+}
+
+function parseServicePrice(rawPrice) {
+  if (rawPrice == null || rawPrice === '') return null;
+  if (typeof rawPrice === 'number') return rawPrice > 0 ? rawPrice : null;
+  const s = String(rawPrice).trim();
+  if (!s || /à confirmer/i.test(s)) return null;
+  const n = parseInt(s.replace(/\D/g, ''), 10);
+  return !isNaN(n) && n > 0 ? n : null;
+}
+
+function formatServicePriceFromDb(price) {
+  const n = parseServicePrice(price);
+  return n ? `${n.toLocaleString('fr-FR')} DA` : 'À confirmer';
+}
+
+function getServiceDurationFromString(serviceStr) {
+  const serviceNames = parseServiceNames(serviceStr);
+  let dur = 0;
+  serviceNames.forEach(name => {
+    const svc = findServiceByName(name);
+    dur += svc?.durationMins || 45;
+  });
+  return dur || 45;
+}
+
+function reservationOverlaps(existing, startMins, durationMins) {
+  const exStart = parseTimeToMins(existing.reservation_time);
+  const exDur = getServiceDurationFromString(existing.service);
+  const endMins = startMins + durationMins;
+  const exEnd = exStart + exDur;
+  return startMins < exEnd && exStart < endMins;
+}
+
+function slotOverlapsReservation(slot, reservation) {
+  if (!reservation || reservation.status === 'cancelled') return false;
+  const slotStart = parseTimeToMins(slot);
+  const slotEnd = slotStart + SLOT_BLOCK_MINS;
+  const resStart = parseTimeToMins(reservation.reservation_time);
+  const resEnd = resStart + getServiceDurationFromString(reservation.service);
+  return slotStart < resEnd && resStart < slotEnd;
+}
+
+function buildBookedSlotsFromReservations(reservations, slotList) {
+  const booked = new Set();
+  slotList.forEach(s => {
+    (reservations || []).forEach(r => {
+      if (slotOverlapsReservation(s, r)) booked.add(s);
+    });
+  });
+  return [...booked];
+}
+
+async function fetchActiveReservations(date, barber) {
+  const { data } = await db.from('reservations')
+    .select('reservation_time, service')
+    .eq('reservation_date', date)
+    .eq('barber', barber)
+    .in('status', ['confirmed', 'calling']);
+  return data || [];
+}
+
+async function hasBookingConflict(date, barber, timeStr, durationMins) {
+  const existing = await fetchActiveReservations(date, barber);
+  const startMins = parseTimeToMins(timeStr);
+  return existing.some(r => reservationOverlaps(r, startMins, durationMins));
+}
+
+async function isPhoneBlacklisted(phone) {
+  const normalized = normalizePhone(phone);
+  if (!normalized || normalized === 'Walk-in') return false;
+  const { data } = await db.from('blacklist').select('phone');
+  return (data || []).some(b => normalizePhone(b.phone) === normalized);
+}
 const SUPABASE_URL = 'https://rdnptrgktqgdepzscrev.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_pKqN66Sd9W5CxxXXnWnXIQ_jUyH8Fts';
 const { createClient } = supabase;
 const db = createClient(SUPABASE_URL, SUPABASE_KEY);
-
-// Page admin séparée : ouvrir bangs-admin.html (réservé BANGS)
-const IS_ADMIN_APP = new URLSearchParams(location.search).get('admin') === '1';
-
-function bootAdminOnlyApp() {
-  document.title = 'BANGS Admin';
-  const nav = document.querySelector('.bottom-nav');
-  if (nav) nav.style.display = 'none';
-  const splash = document.getElementById('splash');
-  if (splash) splash.style.display = 'none';
-  document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
-  document.getElementById('page-admin').classList.add('active');
-  state.page = 'admin';
-}
 
 // ── SERVICES ──
 let SERVICES = [
@@ -1028,6 +938,9 @@ let SERVICES = [
   { id:6, name:'Coupe + Barbe', emoji:'💇', duration:'60 min', price:'À confirmer', category:'Combo', img:null },
   { id:7, name:'Coloration', emoji:'🎨', duration:'60 min', price:'À confirmer', category:'Soin', img:null },
   { id:8, name:'Protéine', emoji:'💊', duration:'1h 30min', price:'À confirmer', category:'Soin', durationMins:90, img:null },
+  { id:10, name:'Protéine + Barbe', emoji:'💊🪒', duration:'1h 10min', price:'À confirmer', category:'Combo', durationMins:70, img:null },
+  { id:12, name:'Protéine + Coupe', emoji:'💊💇', duration:'1h 10min', price:'À confirmer', category:'Combo', durationMins:70, img:null },
+  { id:11, name:'Protéine + Coupe + Barbe', emoji:'💊💇🪒', duration:'1h 10min', price:'À confirmer', category:'Combo', durationMins:70, img:null },
 ];
 
 // ── BARBERS ──
@@ -1042,8 +955,9 @@ let BARBERS = [
 const ALL_SLOTS = [
   '10:30','11:15','12:00','12:45','13:30','14:15',
   '15:00','15:45','16:30','17:15','18:00','18:45',
-  '19:30','20:15','21:00','21:45',
+  '19:30','20:15','21:00','21:45','22:30',
 ];
+const SLOT_BLOCK_MINS = 45;
 
 // ── STATE ──
 let state = {
@@ -1057,25 +971,21 @@ let state = {
   calYear: new Date().getFullYear(),
   calMonth: new Date().getMonth(),
   bookedSlots: [],
+  dayReservations: [],
   blockedDates: [],
   customHours: [],
 };
 
 // ── NAVIGATION ──
 function showPage(p) {
-  if (IS_ADMIN_APP && p !== 'admin') return;
   document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
   document.getElementById('page-' + p).classList.add('active');
-  if (!IS_ADMIN_APP) {
-    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-    const navEl = document.getElementById('nav-' + p);
-    if (navEl) navEl.classList.add('active');
-  }
+  document.getElementById('nav-' + p).classList.add('active');
   state.page = p;
   if (p === 'reviews') loadReviews();
   if (p === 'boutique') loadProducts();
   if (p === 'booking' && state.step === 1) { renderServices(); loadBlockedDates(); }
-  if (p === 'admin' && adminAuth) { loadConges(); loadCustomHours(); loadAdminProducts(); loadAdminOrders(); loadBlacklist(); }
   if (p === 'home') loadProducts();
 }
 
@@ -1111,48 +1021,6 @@ function getTotalDuration() {
   return state.selectedServices.reduce((sum, s) => sum + (s.durationMins || 45), 0);
 }
 
-// ── PRICE HELPERS ──
-const SLOT_BLOCK_MINS = 45;
-
-function parseTimeToMins(t) {
-  if (!t) return 0;
-  const [h, m] = String(t).slice(0,5).split(':').map(Number);
-  return h * 60 + m;
-}
-
-function parseServiceNames(serviceStr) {
-  if (!serviceStr) return [];
-  return String(serviceStr).split(/\s*(?:\+|->|→)\s*/).map(n => n.trim()).filter(Boolean);
-}
-
-function parseServicePrice(rawPrice) {
-  if (rawPrice == null || rawPrice === '') return null;
-  if (typeof rawPrice === 'number') return rawPrice > 0 ? rawPrice : null;
-  const s = String(rawPrice).trim();
-  if (!s || /à confirmer/i.test(s)) return null;
-  const n = parseInt(s.replace(/\D/g, ''), 10);
-  return !isNaN(n) && n > 0 ? n : null;
-}
-
-function getServiceDurationFromString(serviceStr) {
-  const serviceNames = parseServiceNames(serviceStr);
-  let dur = 0;
-  serviceNames.forEach(name => {
-    const svc = SERVICES.find(s => s.name === name) || SERVICES.find(s => s.name.toLowerCase() === name.toLowerCase());
-    dur += svc?.durationMins || 45;
-  });
-  return dur || 45;
-}
-
-function slotOverlapsReservation(slot, reservation) {
-  if (!reservation || reservation.status === 'cancelled') return false;
-  const slotStart = parseTimeToMins(slot);
-  const slotEnd = slotStart + SLOT_BLOCK_MINS;
-  const resStart = parseTimeToMins(reservation.reservation_time);
-  const resEnd = resStart + getServiceDurationFromString(reservation.service);
-  return slotStart < resEnd && resStart < slotEnd;
-}
-
 function computePriceSummaryText(serviceList) {
   let total = 0;
   let hasDefinedPrice = false;
@@ -1176,38 +1044,11 @@ function getSummaryPriceText() {
   return computePriceSummaryText(state.selectedServices);
 }
 
-// Cache nom → prix rempli depuis SERVICES après chaque refreshDynamicData
-let servicesPriceCache = {};
-
-function rebuildServicesPriceCache() {
-  servicesPriceCache = {};
-  SERVICES.forEach(s => {
-    if (s.name) servicesPriceCache[s.name.trim()] = s.price || '';
-  });
-}
-
-function getServicePrice(name) {
-  const n = (name || '').trim();
-  if (!n) return '';
-  // Exact match
-  if (servicesPriceCache[n] !== undefined) return servicesPriceCache[n];
-  // Case-insensitive match
-  const key = Object.keys(servicesPriceCache).find(k => k.toLowerCase() === n.toLowerCase());
-  if (key) return servicesPriceCache[key];
-  // Normalized match (ignore spaces/dashes)
-  const norm = n.replace(/[\s\-]/g, '').toLowerCase();
-  const normKey = Object.keys(servicesPriceCache).find(k => k.replace(/[\s\-]/g, '').toLowerCase() === norm);
-  if (normKey) return servicesPriceCache[normKey];
-  // Fallback to SERVICES array
-  const svc = SERVICES.find(s => s.name === n) || SERVICES.find(s => s.name.toLowerCase() === n.toLowerCase());
-  return svc?.price || '';
-}
-
 function getTotalPriceTextFromReservationService(serviceStr) {
   if (!serviceStr || !String(serviceStr).trim()) return '—';
   const parts = parseServiceNames(serviceStr);
   if (!parts.length) return '—';
-  const objs = parts.map(name => ({ price: getServicePrice(name) }));
+  const objs = parts.map(name => findServiceByName(name) || { price: '' });
   return computePriceSummaryText(objs);
 }
 
@@ -1414,7 +1255,7 @@ async function selectDate(dateStr) {
   document.getElementById('slots-grid').innerHTML = '<div class="loader"><div class="spinner"></div></div>';
   // Load booked slots + custom hours together
   const [slotsRes, chRes] = await Promise.all([
-    db.from('reservations').select('reservation_time, service')
+    db.from('reservations').select('reservation_time, service, status')
       .eq('reservation_date', dateStr)
       .eq('barber', state.selectedBarber?.name || '')
       .neq('status', 'cancelled')
@@ -1423,36 +1264,57 @@ async function selectDate(dateStr) {
     db.from('custom_hours').select('*').eq('date', dateStr).or(`barber.is.null,barber.eq.${state.selectedBarber?.name || ''}`)
   ]);
 
-  // Build all blocked slots considering duration
-  const bookedSet = new Set();
-  (slotsRes.data || []).forEach(r => {
-    // Handle multi-service (e.g. "Coupe + Barbe + Protéine")
-    const serviceNames = r.service ? r.service.split(' + ') : [];
-    let totalDur = 0;
-    serviceNames.forEach(name => {
-      const svc = SERVICES.find(s => s.name === name.trim());
-      totalDur += svc?.durationMins || 45;
-    });
-    if (totalDur === 0) totalDur = 45;
-    const slots = Math.ceil(totalDur / 45);
-    const [h, m] = r.reservation_time.split(':').map(Number);
-    const startMins = h * 60 + m;
-    for (let i = 0; i < slots; i++) {
-      const mins = startMins + i * 45;
-      const sh = String(Math.floor(mins / 60) % 24).padStart(2,'0');
-      const sm = String(mins % 60).padStart(2,'0');
-      bookedSet.add(`${sh}:${sm}`);
+  const d = new Date(dateStr);
+  const isFri = d.getDay() === 5;
+  state.dayReservations = slotsRes.data || [];
+  state.customHours = chRes.data || [];
+  const extra = (state.customHours || []).filter(h => h.type === 'extra');
+  const extraSlots = [];
+  extra.forEach(h => {
+    let [sh, sm] = h.time_start.slice(0,5).split(':').map(Number);
+    const [eh, em] = h.time_end.slice(0,5).split(':').map(Number);
+    if (sm < 15) sm = 0;
+    else if (sm < 45) sm = 30;
+    else { sh++; sm = 0; }
+    while (sh * 60 + sm < eh * 60 + em) {
+      extraSlots.push(`${String(sh % 24).padStart(2,'0')}:${String(sm).padStart(2,'0')}`);
+      sm += 30; if (sm >= 60) { sh++; sm -= 60; }
     }
   });
-  state.bookedSlots = [...bookedSet];
-  state.customHours = chRes.data || [];
+  const slotList = [...new Set([...(isFri ? [...ALL_SLOTS, '14:15'] : ALL_SLOTS), ...extraSlots])].sort();
+  state.bookedSlots = buildBookedSlotsFromReservations(state.dayReservations, slotList);
   renderSlots();
 }
 
 async function loadAndRenderSlots() {
-  // Load custom hours for selected date
-  const { data: chData } = await db.from('custom_hours').select('*').eq('date', state.selectedDate);
+  if (state.selectedDate && state.selectedBarber?.name) {
+    const { data } = await db.from('reservations').select('reservation_time, service, status')
+      .eq('reservation_date', state.selectedDate)
+      .eq('barber', state.selectedBarber.name)
+      .neq('status', 'cancelled')
+      .neq('status', 'done')
+      .in('status', ['confirmed', 'calling']);
+    state.dayReservations = data || [];
+  }
+  const { data: chData } = await db.from('custom_hours').select('*').eq('date', state.selectedDate)
+    .or(`barber.is.null,barber.eq.${state.selectedBarber?.name || ''}`);
   state.customHours = chData || [];
+  const isFri = state.selectedDate && new Date(state.selectedDate).getDay() === 5;
+  const extra = (state.customHours || []).filter(h => h.type === 'extra');
+  const extraSlots = [];
+  extra.forEach(h => {
+    let [sh, sm] = h.time_start.slice(0,5).split(':').map(Number);
+    const [eh, em] = h.time_end.slice(0,5).split(':').map(Number);
+    if (sm < 15) sm = 0;
+    else if (sm < 45) sm = 30;
+    else { sh++; sm = 0; }
+    while (sh * 60 + sm < eh * 60 + em) {
+      extraSlots.push(`${String(sh % 24).padStart(2,'0')}:${String(sm).padStart(2,'0')}`);
+      sm += 30; if (sm >= 60) { sh++; sm -= 60; }
+    }
+  });
+  const slotList = [...new Set([...(isFri ? [...ALL_SLOTS, '14:15'] : ALL_SLOTS), ...extraSlots])].sort();
+  state.bookedSlots = buildBookedSlotsFromReservations(state.dayReservations || [], slotList);
   renderSlots();
 }
 
@@ -1460,6 +1322,8 @@ function renderSlots() {
   const grid = document.getElementById('slots-grid');
   const d = new Date(state.selectedDate);
   const isFri = d.getDay() === 5;
+  const fridayStartMins = 14 * 60 + 15;
+  const regularStartMins = 10 * 60;
   const now = new Date();
   const isToday = state.selectedDate === getToday();
   const currentHHMM = now.toTimeString().slice(0,5);
@@ -1483,17 +1347,18 @@ function renderSlots() {
     }
   });
 
-  const allSlots = [...new Set([...ALL_SLOTS, ...extraSlots])].sort();
+  const baseSlots = isFri ? [...ALL_SLOTS, '14:15'] : ALL_SLOTS;
+  const allSlots = [...new Set([...baseSlots, ...extraSlots])].sort();
 
   const validSlots = allSlots.filter(s => {
     const h = parseInt(s.split(':')[0]);
+    const slotMins = parseInt(s.slice(0,2)) * 60 + parseInt(s.slice(3,5));
     const isNight = h >= 23 || h < 4; // after 22:00
-    if (isFri && h < 15 && !extraSlots.includes(s)) return false;
-    if (!isFri && h < 10 && !extraSlots.includes(s)) return false;
+    if (isFri && slotMins < fridayStartMins && !extraSlots.includes(s)) return false;
+    if (!isFri && slotMins < regularStartMins && !extraSlots.includes(s)) return false;
     if (isNight && !extraSlots.includes(s)) return false;
     if (isToday && s <= currentHHMM) return false;
     const isBlocked = blocked.some(b => {
-      const slotMins = parseInt(s.slice(0,2)) * 60 + parseInt(s.slice(3,5));
       const startMins = parseInt(b.time_start.slice(0,2)) * 60 + parseInt(b.time_start.slice(3,5));
       const endMins = parseInt(b.time_end.slice(0,2)) * 60 + parseInt(b.time_end.slice(3,5));
       return slotMins >= startMins && slotMins < endMins;
@@ -1513,11 +1378,13 @@ function renderSlots() {
 
   const closingMins = 22 * 60 + 30; // 22:30 fermeture réelle
   // Extra hours might extend closing — find max closing from extras
-  const maxClosing = extra.length > 0 
+  let maxClosing = extra.length > 0 
     ? Math.max(closingMins, ...extra.map(e => parseInt(e.time_end.slice(0,2)) * 60 + parseInt(e.time_end.slice(3,5))))
     : closingMins;
+  // Dernier créneau 22:30 : autoriser au moins un bloc de 45 min
+  maxClosing = Math.max(maxClosing, parseTimeToMins('22:30') + SLOT_BLOCK_MINS);
 
-  // Filter: slot must exist + service must END at or before closing (22:00)
+  // Filter: slot must exist + service must END at or before closing
   const availableSlots = validSlots.filter(s => {
     const slotMins = parseInt(s.slice(0,2)) * 60 + parseInt(s.slice(3,5));
     return slotMins + serviceDuration <= maxClosing;
@@ -1526,14 +1393,8 @@ function renderSlots() {
   grid.innerHTML = availableSlots.map(s => {
     const slotMins = parseInt(s.slice(0,2)) * 60 + parseInt(s.slice(3,5));
 
-    // Check: all occupied slots must be free
-    let isBooked = false;
-    for (let i = 0; i < slotsNeeded; i++) {
-      const checkMins = slotMins + i * 45;
-      const checkH = String(Math.floor(checkMins / 60) % 24).padStart(2,'0');
-      const checkM = String(checkMins % 60).padStart(2,'0');
-      if (state.bookedSlots.includes(`${checkH}:${checkM}`)) { isBooked = true; break; }
-    }
+    let isBooked = (state.dayReservations || []).some(r => slotOverlapsReservation(s, r));
+    if (!isBooked) isBooked = state.bookedSlots.includes(s);
 
     const isSelected = state.selectedTime === s;
     return `<div class="slot ${isBooked?'booked':''} ${isSelected?'selected':''}" onclick="${isBooked?'':'selectSlot(\''+s+'\')'}">${s}</div>`;
@@ -1578,13 +1439,14 @@ async function confirmBooking() {
   btn.disabled = true;
   btn.textContent = 'Enregistrement...';
 
-  // Check double booking — all slots that would be occupied by this reservation
   const totalDur = getTotalDuration() || 45;
-  const slotsNeeded = Math.ceil(totalDur / 45);
-  const selectedMins = parseInt(state.selectedTime.slice(0,2)) * 60 + parseInt(state.selectedTime.slice(3,5));
+  const selectedMins = parseTimeToMins(state.selectedTime);
   const endMins = selectedMins + totalDur;
+  const clientPhone = normalizePhone(document.getElementById('inp-phone').value.trim());
+  const clientName = document.getElementById('inp-name').value.trim();
+  const serviceStr = state.selectedServices.map(s => s.name).join(' + ');
+  const barber = state.selectedBarber?.name;
 
-  // Check closing time (21h)
   if (endMins > 22 * 60 + 30) {
     showToast('Ce créneau dépasse l\'heure de fermeture (22:30) ⚠️', 'error');
     btn.disabled = false;
@@ -1592,43 +1454,15 @@ async function confirmBooking() {
     goStep(2);
     return;
   }
-  
-  // Build list of slots this reservation would occupy
-  const occupiedSlots = [];
-  for (let i = 0; i < slotsNeeded; i++) {
-    const mins = selectedMins + i * 45;
-    const h = String(Math.floor(mins / 60) % 24).padStart(2,'0');
-    const m = String(mins % 60).padStart(2,'0');
-    occupiedSlots.push(`${h}:${m}`);
+
+  if (await isPhoneBlacklisted(clientPhone)) {
+    showToast('Réservation impossible ⚠️', 'error');
+    btn.disabled = false;
+    btn.textContent = '✓ Confirmer le rendez-vous';
+    return;
   }
 
-  // Check if any of these slots are taken
-  const { data: existingSlots } = await db.from('reservations')
-    .select('reservation_time, service')
-    .eq('reservation_date', state.selectedDate)
-    .eq('barber', state.selectedBarber?.name)
-    .in('status', ['confirmed', 'calling']);
-
-  let conflict = false;
-  (existingSlots || []).forEach(r => {
-    const serviceNames = r.service ? r.service.split(' + ') : [];
-    let dur = 0;
-    serviceNames.forEach(name => {
-      const svc = SERVICES.find(s => s.name === name.trim());
-      dur += svc?.durationMins || 45;
-    });
-    if (dur === 0) dur = 45;
-    const existingSlotsMins = parseInt(r.reservation_time.slice(0,2)) * 60 + parseInt(r.reservation_time.slice(3,5));
-    const existingSlotsCount = Math.ceil(dur / 45);
-    for (let i = 0; i < existingSlotsCount; i++) {
-      const mins = existingSlotsMins + i * 45;
-      const sh = String(Math.floor(mins / 60) % 24).padStart(2,'0');
-      const sm = String(mins % 60).padStart(2,'0');
-      if (occupiedSlots.includes(`${sh}:${sm}`)) { conflict = true; break; }
-    }
-  });
-
-  if (conflict) {
+  if (await hasBookingConflict(state.selectedDate, barber, state.selectedTime, totalDur)) {
     showToast('Ce créneau est déjà pris! Choisissez un autre ⚠️', 'error');
     btn.disabled = false;
     btn.textContent = '✓ Confirmer le rendez-vous';
@@ -1636,49 +1470,82 @@ async function confirmBooking() {
     return;
   }
 
-  // Check blacklist
-  const clientPhone = document.getElementById('inp-phone').value.trim();
-  const { data: blacklisted } = await db.from('blacklist').select('id').eq('phone', clientPhone).limit(1);
-  if (blacklisted && blacklisted.length > 0) {
-    showToast('Réservation impossible ⚠️', 'error');
-    btn.disabled = false;
-    btn.textContent = '✓ Confirmer le rendez-vous';
-    return;
+  let insertData = null;
+  let insertError = null;
+
+  const { data: rpcResult, error: rpcError } = await db.rpc('create_reservation', {
+    p_client_name: clientName,
+    p_client_phone: clientPhone,
+    p_service: serviceStr,
+    p_barber: barber,
+    p_reservation_date: state.selectedDate,
+    p_reservation_time: state.selectedTime,
+    p_duration_mins: totalDur
+  });
+
+  if (!rpcError && rpcResult) {
+    if (rpcResult.ok) {
+      insertData = { id: rpcResult.id, daily_ticket: rpcResult.daily_ticket };
+    } else if (rpcResult.error === 'blacklisted') {
+      showToast('Réservation impossible ⚠️', 'error');
+      btn.disabled = false;
+      btn.textContent = '✓ Confirmer le rendez-vous';
+      return;
+    } else if (rpcResult.error === 'already_booked') {
+      showToast('Vous avez déjà une réservation avec ce coiffeur aujourd\'hui! ⚠️', 'error');
+      btn.disabled = false;
+      btn.textContent = '✓ Confirmer le rendez-vous';
+      return;
+    } else if (rpcResult.error === 'conflict') {
+      showToast('Ce créneau vient d\'être pris! Choisissez un autre ⚠️', 'error');
+      btn.disabled = false;
+      btn.textContent = '✓ Confirmer le rendez-vous';
+      goStep(2);
+      return;
+    }
   }
 
-  // Check client already booked same date + barber (active only)
-  const { data: alreadyBooked } = await db.from('reservations')
-    .select('id')
-    .eq('reservation_date', state.selectedDate)
-    .eq('barber', state.selectedBarber?.name)
-    .eq('client_phone', clientPhone)
-    .in('status', ['confirmed', 'calling']);
+  if (!insertData) {
+    if (await hasBookingConflict(state.selectedDate, barber, state.selectedTime, totalDur)) {
+      showToast('Ce créneau vient d\'être pris! Choisissez un autre ⚠️', 'error');
+      btn.disabled = false;
+      btn.textContent = '✓ Confirmer le rendez-vous';
+      goStep(2);
+      return;
+    }
 
-  if(alreadyBooked && alreadyBooked.length > 0) {
-    showToast('Vous avez déjà une réservation avec ce coiffeur aujourd\'hui! ⚠️', 'error');
-    btn.disabled = false;
-    btn.textContent = '✓ Confirmer le rendez-vous';
-    return;
+    const { data: alreadyBooked } = await db.from('reservations')
+      .select('id, client_phone')
+      .eq('reservation_date', state.selectedDate)
+      .eq('barber', barber)
+      .in('status', ['confirmed', 'calling']);
+    if ((alreadyBooked || []).some(r => normalizePhone(r.client_phone) === clientPhone)) {
+      showToast('Vous avez déjà une réservation avec ce coiffeur aujourd\'hui! ⚠️', 'error');
+      btn.disabled = false;
+      btn.textContent = '✓ Confirmer le rendez-vous';
+      return;
+    }
+
+    const { count } = await db.from('reservations')
+      .select('*', { count: 'exact', head: true })
+      .eq('reservation_date', state.selectedDate)
+      .eq('barber', barber)
+      .in('status', ['confirmed', 'calling']);
+    const dailyTicket = (count || 0) + 1;
+
+    const res = await db.from('reservations').insert({
+      client_name: clientName,
+      client_phone: clientPhone,
+      service: serviceStr,
+      barber: barber,
+      reservation_date: state.selectedDate,
+      reservation_time: state.selectedTime,
+      status: 'confirmed',
+      daily_ticket: dailyTicket
+    }).select('id, daily_ticket').single();
+    insertData = res.data;
+    insertError = res.error;
   }
-
-  // Get daily ticket number PER BARBER
-  const { count } = await db.from('reservations')
-    .select('*', { count: 'exact', head: true })
-    .eq('reservation_date', state.selectedDate)
-    .eq('barber', state.selectedBarber?.name)
-    .in('status', ['confirmed', 'calling']);
-  const dailyTicket = (count || 0) + 1;
-
-  const { data: insertData, error: insertError } = await db.from('reservations').insert({
-    client_name: document.getElementById('inp-name').value.trim(),
-    client_phone: document.getElementById('inp-phone').value.trim(),
-    service: state.selectedServices.map(s => s.name).join(' + '),
-    barber: state.selectedBarber?.name,
-    reservation_date: state.selectedDate,
-    reservation_time: state.selectedTime,
-    status: 'confirmed',
-    daily_ticket: dailyTicket
-  }).select('id, daily_ticket').single();
 
   if(insertError) {
     if(insertError.code === '23505') {
@@ -1691,6 +1558,7 @@ async function confirmBooking() {
     btn.textContent = '✓ Confirmer le rendez-vous';
   } else {
     // Show success details
+    const totalPriceText = getSummaryPriceText();
     document.getElementById('success-details').innerHTML = `
       <div style="text-align:center;margin-bottom:1rem;padding:.8rem;background:rgba(0,0,0,0.05);border:1px solid rgba(0,0,0,0.15)">
         <div style="font-size:.6rem;letter-spacing:.3em;color:rgba(0,0,0,0.4);text-transform:uppercase">Votre ticket</div>
@@ -1719,10 +1587,14 @@ async function confirmBooking() {
           <span style="font-size:.65rem;color:rgba(0,0,0,0.4);text-transform:uppercase;letter-spacing:.1em">Heure</span>
           <span style="font-weight:600;color:#000000">${state.selectedTime}</span>
         </div>
+        <div style="display:flex;justify-content:space-between">
+          <span style="font-size:.65rem;color:rgba(0,0,0,0.4);text-transform:uppercase;letter-spacing:.1em">Prix total</span>
+          <span style="font-weight:700;color:#000000">${totalPriceText}</span>
+        </div>
       </div>
     `;
     // Save phone locally for Mes RDV
-    localStorage.setItem('bangs_phone', document.getElementById('inp-phone').value.trim());
+    localStorage.setItem('bangs_phone', clientPhone);
     // Save my ticket info
     localStorage.setItem('my_ticket', JSON.stringify({
       ticket: insertData?.daily_ticket || insertData?.id,
@@ -1929,7 +1801,7 @@ window.changeQty = changeQty;
 
 async function blacklistPhone(phone, name) {
   if (!confirm(`Blacklister ${name} (${phone}) ?`)) return;
-  const { error } = await db.from('blacklist').insert({ phone, reason: 'Spam/No show' });
+  const { error } = await db.from('blacklist').insert({ phone: normalizePhone(phone), reason: 'Spam/No show' });
   if (error && error.code === '23505') {
     showToast('Déjà blacklisté!', 'error');
   } else if (error) {
@@ -1942,8 +1814,9 @@ async function blacklistPhone(phone, name) {
 window.blacklistPhone = blacklistPhone;
 
 async function loadBlacklist() {
-  const { data } = await db.from('blacklist').select('*').order('created_at', { ascending: false });
   const list = document.getElementById('blacklist-list');
+  if (!list) return;
+  const { data } = await db.from('blacklist').select('*').order('created_at', { ascending: false });
   if (!data || data.length === 0) {
     list.innerHTML = '<div style="font-size:.75rem;color:rgba(0,0,0,0.3);padding:.5rem 0">Aucun numéro blacklisté</div>';
     return;
@@ -1963,8 +1836,8 @@ async function removeBlacklist(id) {
 }
 window.removeBlacklist = removeBlacklist;
 
-document.getElementById('btn-add-blacklist').addEventListener('click', async () => {
-  const phone = document.getElementById('bl-phone').value.trim();
+document.getElementById('btn-add-blacklist') && document.getElementById('btn-add-blacklist') && document.getElementById('btn-add-blacklist').addEventListener('click', async () => {
+  const phone = normalizePhone(document.getElementById('bl-phone').value.trim());
   if (!phone) return;
   const { error } = await db.from('blacklist').insert({ phone, reason: 'Manuel' });
   if (error && error.code === '23505') {
@@ -2050,7 +1923,7 @@ async function removeCredit(id, amount, barber) {
 }
 window.removeCredit = removeCredit;
 
-document.getElementById('btn-add-credit').addEventListener('click', async () => {
+document.getElementById('btn-add-credit') && document.getElementById('btn-add-credit').addEventListener('click', async () => {
   const barber = document.getElementById('credit-barber').value;
   const amount = parseInt(document.getElementById('credit-amount').value);
   const note = document.getElementById('credit-note').value.trim();
@@ -2158,17 +2031,21 @@ async function loadHistorique() {
       const rdvs = (byDate[date][b.name] || []).sort((a,c) => a.reservation_time > c.reservation_time ? 1 : -1);
       if (!rdvs.length) return `<td style="border-left:1px solid #eee;padding:.3rem;background:rgba(0,0,0,0.01)"></td>`;
       return `<td style="border-left:1px solid #eee;padding:.3rem;vertical-align:top">
-        ${rdvs.map(r => `
+        ${rdvs.map(r => {
+          const priceLine = getTotalPriceTextFromReservationService(r.service);
+          return `
           <div style="margin-bottom:.3rem;padding:.25rem .4rem;border-left:2px solid ${statusColors[getDS(r)]||'#ccc'};background:rgba(0,0,0,0.02);display:flex;align-items:flex-start;gap:.4rem">
             ${r.status !== 'cancelled' ? `<input type="checkbox" data-id="${r.id}" style="margin-top:.15rem;flex-shrink:0;cursor:pointer">` : '<span style="width:13px;display:inline-block"></span>'}
             <div style="min-width:0">
               <div style="font-size:.68rem;font-weight:700;color:#111">${r.reservation_time?.slice(0,5)} ${r.client_name}</div>
               <div style="font-size:.6rem;color:rgba(0,0,0,0.45)">${r.service||'—'}</div>
+              <div style="font-size:.58rem;font-weight:600;color:#111;margin-top:.12rem">💰 ${priceLine}</div>
               <div style="font-size:.6rem;color:rgba(0,0,0,0.35)">📞 ${r.client_phone||'—'}</div>
               <div style="font-size:.58rem;color:${statusColors[getDS(r)]||'#888'}">${statusLabels[getDS(r)]||''}</div>
             </div>
           </div>
-        `).join('')}
+        `;
+        }).join('')}
       </td>`;
     }).join('');
 
@@ -2214,7 +2091,7 @@ window.cancelSelectedHist = cancelSelectedHist;
 
 window.loadHistorique = loadHistorique;
 
-document.getElementById('btn-hist-search').addEventListener('click', loadHistorique);
+document.getElementById('btn-hist-search') && document.getElementById('btn-hist-search').addEventListener('click', loadHistorique);
 
 // ── BARBERS CONFIG ──
 let barbersConfigCache = [];
@@ -2265,7 +2142,7 @@ async function deleteBarberConfig(id) {
 }
 window.deleteBarberConfig = deleteBarberConfig;
 
-document.getElementById('btn-add-barber').addEventListener('click', async () => {
+document.getElementById('btn-add-barber') && document.getElementById('btn-add-barber').addEventListener('click', async () => {
   const name = document.getElementById('bc-name').value.trim();
   const speciality = document.getElementById('bc-speciality').value.trim();
   const photo_url = document.getElementById('bc-photo').value.trim() || null;
@@ -2362,7 +2239,7 @@ async function deleteServiceConfig(id) {
 }
 window.deleteServiceConfig = deleteServiceConfig;
 
-document.getElementById('btn-add-service').addEventListener('click', async () => {
+document.getElementById('btn-add-service') && document.getElementById('btn-add-service').addEventListener('click', async () => {
   const name = document.getElementById('sc-name').value.trim();
   const category = document.getElementById('sc-category').value;
   const priceRaw = parseInt(document.getElementById('sc-price').value) || 0;
@@ -2401,14 +2278,13 @@ async function refreshDynamicData() {
     SERVICES = servicesRes.data.map(s => ({
       id: s.id, name: s.name, emoji: s.emoji || '✂️',
       category: s.category, duration: s.duration,
-      price: s.price, img: s.image_url,
+      price: formatServicePriceFromDb(s.price),
+      img: s.image_url,
       durationMins: s.duration_mins || 45,
       categoryLogo: s.category_logo || null,
       description: s.description || null
     }));
-    rebuildServicesPriceCache();
   }
-  populateAdminSelects();
   // Re-render booking page if open
   if (document.getElementById('page-booking').classList.contains('active')) {
     renderServices();
@@ -2422,12 +2298,18 @@ function openWalkin() {
   const todayStr = getToday();
   const isFri = now.getDay() === 5;
   const timeSelect = document.getElementById('wi-time');
-  timeSelect.innerHTML = ALL_SLOTS
-    .filter(s => { const h = parseInt(s); return isFri ? h >= 15 : h >= 10; })
+  const fridayStartMins = 14 * 60 + 15;
+  const regularStartMins = 10 * 60;
+  const walkinSlots = isFri ? [...ALL_SLOTS, '14:15'] : ALL_SLOTS;
+  const filteredSlots = [...new Set(walkinSlots)].sort().filter(s => {
+    const slotMins = parseInt(s.slice(0,2)) * 60 + parseInt(s.slice(3,5));
+    return isFri ? slotMins >= fridayStartMins : slotMins >= regularStartMins;
+  });
+  timeSelect.innerHTML = filteredSlots
     .map(s => `<option>${s}</option>`).join('');
   // Set closest time
   const hhmm = now.toTimeString().slice(0,5);
-  const closest = ALL_SLOTS.find(s => s >= hhmm) || ALL_SLOTS[ALL_SLOTS.length-1];
+  const closest = filteredSlots.find(s => s >= hhmm) || filteredSlots[filteredSlots.length-1] || '';
   timeSelect.value = closest;
   document.getElementById('walkin-modal').style.display = 'block';
 }
@@ -2440,14 +2322,16 @@ function closeWalkin() {
   document.getElementById('wi-service').value = '';
 }
 
-document.getElementById('btn-walkin').addEventListener('click', openWalkin);
-document.getElementById('btn-walkin-confirm').addEventListener('click', async () => {
+document.getElementById('btn-walkin') && document.getElementById('btn-walkin').addEventListener('click', openWalkin);
+document.getElementById('btn-walkin-confirm') && document.getElementById('btn-walkin-confirm').addEventListener('click', async () => {
   const name = document.getElementById('wi-name').value.trim();
-  const phone = document.getElementById('wi-phone').value.trim() || 'Walk-in';
+  const phone = normalizePhone(document.getElementById('wi-phone').value.trim()) || 'Walk-in';
   const barber = document.getElementById('wi-barber').value;
   const service = document.getElementById('wi-service').value;
   const time = document.getElementById('wi-time').value;
   const today = getToday();
+  const svc = SERVICES.find(s => s.name === service);
+  const durationMins = svc?.durationMins || 45;
 
   if(!name || !barber || !service) {
     showToast('Remplissez tous les champs ⚠️', 'error');
@@ -2458,28 +2342,61 @@ document.getElementById('btn-walkin-confirm').addEventListener('click', async ()
   btn.disabled = true;
   btn.textContent = '...';
 
-  const { count: wiCount } = await db.from('reservations')
-    .select('*', { count: 'exact', head: true })
-    .eq('reservation_date', today);
-  const wiTicket = (wiCount || 0) + 1;
+  if (phone !== 'Walk-in' && await isPhoneBlacklisted(phone)) {
+    showToast('Numéro blacklisté — réservation refusée ⚠️', 'error');
+    btn.disabled = false;
+    btn.textContent = '✓ Enregistrer';
+    return;
+  }
 
-  const { error } = await db.from('reservations').insert({
-    client_name: name,
-    client_phone: phone,
-    service: service,
-    barber: barber,
-    reservation_date: today,
-    reservation_time: time,
-    status: 'confirmed',
-    daily_ticket: wiTicket
+  if (await hasBookingConflict(today, barber, time, durationMins)) {
+    showToast('Ce créneau est déjà pris! ⚠️', 'error');
+    btn.disabled = false;
+    btn.textContent = '✓ Enregistrer';
+    return;
+  }
+
+  let error = null;
+  const { data: rpcResult, error: rpcError } = await db.rpc('create_reservation', {
+    p_client_name: name,
+    p_client_phone: phone,
+    p_service: service,
+    p_barber: barber,
+    p_reservation_date: today,
+    p_reservation_time: time,
+    p_duration_mins: durationMins
   });
+
+  if (!rpcError && rpcResult?.ok) {
+    // ok
+  } else if (!rpcError && rpcResult && !rpcResult.ok) {
+    error = { code: rpcResult.error === 'conflict' ? '23505' : 'blocked' };
+  } else {
+    const { count: wiCount } = await db.from('reservations')
+      .select('*', { count: 'exact', head: true })
+      .eq('reservation_date', today)
+      .eq('barber', barber)
+      .in('status', ['confirmed', 'calling']);
+    const wiTicket = (wiCount || 0) + 1;
+    const res = await db.from('reservations').insert({
+      client_name: name,
+      client_phone: phone,
+      service: service,
+      barber: barber,
+      reservation_date: today,
+      reservation_time: time,
+      status: 'confirmed',
+      daily_ticket: wiTicket
+    });
+    error = res.error;
+  }
 
   if(error) {
     showToast(error.code === '23505' ? 'Créneau déjà pris! ⚠️' : 'Erreur!', 'error');
   } else {
     showToast('Walk-in enregistré! ✓', 'success');
     closeWalkin();
-      }
+  }
   btn.disabled = false;
   btn.textContent = '✓ Enregistrer';
 });
@@ -2632,7 +2549,7 @@ async function deleteProduct(id) {
 }
 window.deleteProduct = deleteProduct;
 
-document.getElementById('btn-add-product').addEventListener('click', async () => {
+document.getElementById('btn-add-product') && document.getElementById('btn-add-product').addEventListener('click', async () => {
   const name = document.getElementById('prod-name').value.trim();
   const price = parseInt(document.getElementById('prod-price').value);
   const stock = parseInt(document.getElementById('prod-stock').value) || 0;
@@ -2698,7 +2615,7 @@ async function deleteConge(id) {
   await loadBlockedDates();
 }
 
-document.getElementById('btn-add-conge').addEventListener('click', async () => {
+document.getElementById('btn-add-conge') && document.getElementById('btn-add-conge').addEventListener('click', async () => {
   const date = document.getElementById('conge-date').value;
   const barber = document.getElementById('conge-barber').value;
   if(!date) return;
@@ -2736,7 +2653,7 @@ async function deleteCustomHour(id) {
 }
 window.deleteCustomHour = deleteCustomHour;
 
-document.getElementById('btn-add-ch').addEventListener('click', async () => {
+document.getElementById('btn-add-ch') && document.getElementById('btn-add-ch').addEventListener('click', async () => {
   const date = document.getElementById('ch-date').value;
   const type = document.getElementById('ch-type').value;
   const startRaw = document.getElementById('ch-start').value;
@@ -2790,7 +2707,7 @@ async function loadAdminPass() {
 }
 let adminAuth = false;
 
-document.getElementById('btn-admin-login').addEventListener('click', () => {
+document.getElementById('btn-admin-login') && document.getElementById('btn-admin-login').addEventListener('click', () => {
   const pass = document.getElementById('inp-admin-pass').value;
   if(pass === ADMIN_PASS) {
     adminAuth = true;
@@ -2822,13 +2739,15 @@ document.getElementById('btn-admin-login').addEventListener('click', () => {
   }
 });
 
-document.getElementById('btn-admin-logout').addEventListener('click', () => {
+document.getElementById('btn-admin-logout') && document.getElementById('btn-admin-logout').addEventListener('click', () => {
   adminAuth = false;
   document.getElementById('admin-login').style.display = 'flex';
   document.getElementById('admin-dashboard').style.display = 'none';
   document.getElementById('inp-admin-pass').value = '';
-  if (!IS_ADMIN_APP) showPage('home');
+  showPage('home');
 });
+
+document.getElementById('nav-admin') && document.getElementById('nav-admin').addEventListener('click', () => showPage('admin'));
 
 
 
@@ -2898,42 +2817,35 @@ async function renderTVMode() {
     const isCurrent = slot === ALL_SLOTS.find(s => s >= nowHHMM);
 
     const cells = BARBERS.map(b => {
-      // Use slotOverlapsReservation to properly handle multi-service reservations
-      const rdvs = all.filter(r => r.barber === b.name && r.status !== 'cancelled' && slotOverlapsReservation(slot, r));
-      const rdv = rdvs.find(r => r.status === 'calling')
+      // Priority: calling > confirmed > done > cancelled/archived
+      const rdvs = all.filter(r => r.barber === b.name && r.reservation_time.slice(0,5) === slot);
+      const rdv = rdvs.find(r => r.status === 'calling') 
         || rdvs.find(r => r.status === 'confirmed')
         || rdvs.find(r => r.status === 'done')
-        || rdvs.find(r => r.status === 'archived')
-        || null;
+        || rdvs[0];
       const isCalling = rdv?.status === 'calling';
       const isDone = rdv?.status === 'done';
+      const isCancelled = rdv?.status === 'cancelled';
       const isArchived = rdv?.status === 'archived';
-      const isConfirmed = rdv?.status === 'confirmed';
-      const showRdv = !!rdv;
-      const isSlotStart = showRdv && parseTimeToMins(rdv.reservation_time) === parseTimeToMins(slot);
-      const tvPrice = showRdv ? getTotalPriceTextFromReservationService(rdv.service) : '';
+      const showRdv = rdv;
+      const tvPrice = showRdv && !isCancelled ? getTotalPriceTextFromReservationService(rdv.service) : '';
 
       let bg = '#dbeafe';
       if (isCalling) bg = '#111111';
-      else if (isConfirmed) bg = '#2563eb';
       else if (isDone || isArchived) bg = '#e0f2fe';
+      else if (isCancelled) bg = '#fee2e2';
+      
       else if (isPast) bg = '#e0f2fe';
 
-      const leftBorder = showRdv && (isConfirmed || isCalling) ? '3px solid #1e40af' : '1px solid var(--border)';
-
       return `
-        <div style="flex:1;border-left:${leftBorder};padding:.3rem .5rem;min-height:44px;background:${bg}">
-          ${showRdv ? (isSlotStart ? `
-            <div style="font-size:.75rem;font-weight:700;color:${isCalling?'#ffffff':isConfirmed?'#ffffff':(isDone||isArchived)?'rgba(0,0,0,0.3)':'#111'};${(isDone||isArchived)?'text-decoration:line-through':''}">#${rdv.daily_ticket||rdv.id} ${rdv.client_name}</div>
-            <div style="font-size:.6rem;color:${isCalling||isConfirmed?'rgba(255,255,255,0.75)':'rgba(0,0,0,0.35)'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${rdv.service}</div>
-            <div style="font-size:.58rem;font-weight:600;color:${isCalling?'#fef08a':isConfirmed?'#e0f2fe':'#0f172a'};margin-top:.12rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">💰 ${tvPrice}</div>
+        <div style="flex:1;border-left:1px solid var(--border);padding:.3rem .5rem;min-height:44px;background:${bg}">
+          ${showRdv && !isCancelled ? `
+            <div style="font-size:.75rem;font-weight:700;color:${isCalling?'#ffffff':(isDone||isArchived)?'rgba(0,0,0,0.3)':'#111'};${(isDone||isArchived)?'text-decoration:line-through':''}">#${rdv.daily_ticket||rdv.id} ${rdv.client_name}</div>
+            <div style="font-size:.6rem;color:${isCalling?'rgba(255,255,255,0.6)':'rgba(0,0,0,0.35)'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${rdv.service}</div>
+            <div style="font-size:.58rem;font-weight:600;color:${isCalling?'#fef08a':'#0f172a'};margin-top:.12rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">💰 ${tvPrice}</div>
             ${isDone ? `<div style="font-size:.55rem;color:#34d399;margin-top:.1rem">✓ Terminé</div>` : ''}
             ${isArchived ? `<div style="font-size:.55rem;color:#aaa;margin-top:.1rem">🗂 Vidé</div>` : ''}
-          ` : `
-            <div style="font-size:.7rem;font-weight:600;color:${isConfirmed?'#fff':'#0f172a'};opacity:.9">▸ #${rdv.daily_ticket||rdv.id} ${rdv.client_name}</div>
-            <div style="font-size:.55rem;color:${isConfirmed?'rgba(255,255,255,0.7)':'rgba(0,0,0,0.4)'}">Occupé</div>
-            ${tvPrice ? `<div style="font-size:.58rem;font-weight:600;color:${isCalling?'#fef08a':isConfirmed?'#e0f2fe':'#0f172a'};margin-top:.08rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">💰 ${tvPrice}</div>` : ''}
-          `) : ''}
+          ` : isPast ? '' : ''}
         </div>
       `;
     }).join('');
@@ -2974,7 +2886,7 @@ async function renderTVMode() {
   `;
 }
 
-document.getElementById('btn-tv-mode').addEventListener('click', openTVMode);
+document.getElementById('btn-tv-mode') && document.getElementById('btn-tv-mode').addEventListener('click', openTVMode);
 
 // Update TV clock every minute
 setInterval(() => {
@@ -3153,7 +3065,7 @@ async function loadStats() {
       }).join('');
 }
 
-document.getElementById('btn-stats-mode').addEventListener('click', openStatsMode);
+document.getElementById('btn-stats-mode') && document.getElementById('btn-stats-mode').addEventListener('click', openStatsMode);
 
 async function activateAlerts() {
   if (!('Notification' in window)) {
@@ -3351,7 +3263,7 @@ function setupRealtimeListener(reservationId) {
 }
 
 // Admin: Appeler suivant
-document.getElementById('btn-appeler-suivant').addEventListener('click', () => {
+document.getElementById('btn-appeler-suivant') && document.getElementById('btn-appeler-suivant').addEventListener('click', () => {
   // Show barber select modal instead of prompt (works on mobile)
   const modal = document.getElementById('barber-select-modal');
   const btns = document.getElementById('barber-select-buttons');
@@ -3403,14 +3315,12 @@ window.appellerSuivantPour = appellerSuivantPour;
 
 // ── SPLASH SCREEN ──
 window.addEventListener('load', async () => {
-  if (IS_ADMIN_APP) bootAdminOnlyApp();
   // Load barbers & services + live queue + admin pass in parallel
-  await Promise.all([refreshDynamicData(), loadAdminPass()]).catch(()=>{});
-  if (!IS_ADMIN_APP) loadLiveQueue(); // Load queue right away — no wait
+  await refreshDynamicData().catch(()=>{});
+  loadLiveQueue(); // Load queue right away — no wait
   // Re-render if booking page active
   renderServices();
   // Populate dynamic admin selects (deferred to ensure function is defined)
-  try { populateAdminSelects(); } catch(e) {}
   const logo = document.getElementById('splash-logo');
   const bar = document.getElementById('splash-bar');
   const splash = document.getElementById('splash');
