@@ -1125,14 +1125,45 @@ function formatServicePriceFromDb(price) {
   return n ? `${n.toLocaleString('fr-FR')} DA` : 'À confirmer';
 }
 
+function normalizeServiceNameForRules(name) {
+  return String(name || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+}
+
+function isProteinService(service) {
+  const name = normalizeServiceNameForRules(service?.name || service);
+  return name.includes('proteine') || name.includes('prot');
+}
+
+function isHaircutService(service) {
+  const name = normalizeServiceNameForRules(service?.name || service);
+  const category = normalizeServiceNameForRules(service?.category || '');
+  return category === 'coupe' || /(coupe|fade|degrade|wolf)/.test(name);
+}
+
+function isBeardService(service) {
+  const name = normalizeServiceNameForRules(service?.name || service);
+  const category = normalizeServiceNameForRules(service?.category || '');
+  return category === 'barbe' || name.includes('barbe');
+}
+
+function getDurationForServices(serviceList) {
+  const services = (serviceList || []).filter(Boolean);
+  const hasProtein = services.some(isProteinService);
+  const hasHaircut = services.some(isHaircutService);
+  const hasBeard = services.some(isBeardService);
+  if (hasProtein && (hasHaircut || hasBeard)) return 90;
+  return services.reduce((sum, s) => sum + (s.durationMins || 45), 0);
+}
+
 function getServiceDurationFromString(serviceStr) {
+  const exactService = findServiceByName(serviceStr);
+  if (exactService) return getDurationForServices([exactService]) || exactService.durationMins || 45;
   const serviceNames = parseServiceNames(serviceStr);
-  let dur = 0;
-  serviceNames.forEach(name => {
-    const svc = findServiceByName(name);
-    dur += svc?.durationMins || 45;
-  });
-  return dur || 45;
+  const services = serviceNames.map(name => findServiceByName(name) || { name, durationMins: 45 });
+  return getDurationForServices(services) || 45;
 }
 
 function reservationOverlaps(existing, startMins, durationMins) {
@@ -1204,14 +1235,14 @@ function bootAdminOnlyApp() {
 
 // ── SERVICES ──
 let SERVICES = [
-  { id:1, name:'Wolf Cut', emoji:'🐺', duration:'45 min', price:'À confirmer', category:'Coupe', img:'https://i.ibb.co/4Z8gBQ7B/1-2-683x1024.jpg' },
-  { id:2, name:'Fade', emoji:'✂️', duration:'45 min', price:'À confirmer', category:'Coupe', img:null },
-  { id:3, name:'Low Fade', emoji:'💈', duration:'45 min', price:'À confirmer', category:'Coupe', img:null },
-  { id:4, name:'Dégradé', emoji:'⚡', duration:'45 min', price:'À confirmer', category:'Coupe', img:null },
-  { id:9, name:'Coupe Enfant', emoji:'👦', duration:'30 min', price:'À confirmer', category:'Coupe', img:null },
-  { id:5, name:'Barbe', emoji:'🪒', duration:'20 min', price:'À confirmer', category:'Barbe', img:null },
-  { id:6, name:'Coupe + Barbe', emoji:'💇', duration:'60 min', price:'À confirmer', category:'Combo', img:null },
-  { id:7, name:'Coloration', emoji:'🎨', duration:'60 min', price:'À confirmer', category:'Soin', img:null },
+  { id:1, name:'Wolf Cut', emoji:'🐺', duration:'45 min', price:'À confirmer', category:'Coupe', img:'https://i.ibb.co/4Z8gBQ7B/1-2-683x1024.jpg', durationMins:45 },
+  { id:2, name:'Fade', emoji:'✂️', duration:'45 min', price:'À confirmer', category:'Coupe', img:null, durationMins:45 },
+  { id:3, name:'Low Fade', emoji:'💈', duration:'45 min', price:'À confirmer', category:'Coupe', img:null, durationMins:45 },
+  { id:4, name:'Dégradé', emoji:'⚡', duration:'45 min', price:'À confirmer', category:'Coupe', img:null, durationMins:45 },
+  { id:9, name:'Coupe Enfant', emoji:'👦', duration:'30 min', price:'À confirmer', category:'Coupe', img:null, durationMins:30 },
+  { id:5, name:'Barbe', emoji:'🪒', duration:'20 min', price:'À confirmer', category:'Barbe', img:null, durationMins:20 },
+  { id:6, name:'Coupe + Barbe', emoji:'💇', duration:'60 min', price:'À confirmer', category:'Combo', img:null, durationMins:60 },
+  { id:7, name:'Coloration', emoji:'🎨', duration:'60 min', price:'À confirmer', category:'Soin', img:null, durationMins:60 },
   { id:8, name:'Protéine', emoji:'💊', duration:'1h 30min', price:'À confirmer', category:'Soin', durationMins:90, img:null },
 ];
 
@@ -1336,7 +1367,7 @@ let openCategory = null;
 let expandedService = null;
 
 function getTotalDuration() {
-  return state.selectedServices.reduce((sum, s) => sum + (s.durationMins || 45), 0);
+  return getDurationForServices(state.selectedServices);
 }
 
 function computePriceSummaryText(serviceList) {
@@ -1364,6 +1395,10 @@ function getSummaryPriceText() {
 
 function getTotalPriceTextFromReservationService(serviceStr) {
   if (!serviceStr || !String(serviceStr).trim()) return '—';
+  const exactService = findServiceByName(serviceStr);
+  if (exactService && parseServicePrice(exactService.price)) {
+    return computePriceSummaryText([exactService]);
+  }
   const parts = parseServiceNames(serviceStr);
   if (!parts.length) return '—';
   
