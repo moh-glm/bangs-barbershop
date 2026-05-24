@@ -894,7 +894,7 @@ function isHairCareService(service) {
 function isHaircutService(service) {
   const name = normalizeServiceNameForRules(service?.name || service);
   const category = normalizeServiceNameForRules(service?.category || '');
-  return category === 'coupe' || /(coupe|cut|buzz|fade|degrade|wolf|taper|crop|middle\s*part|side\s*part|classic|moderne|coiffure)/.test(name);
+  return category === 'coupe' || /(coupe|cut|buzz|fade|degrade|wolf|taper|crop)/.test(name);
 }
 
 function isBeardService(service) {
@@ -933,6 +933,19 @@ function getReservationDurationMins(reservation) {
   return fromService;
 }
 
+function getBookingClosingMins(customHours = state.customHours) {
+  const closingMins = 22 * 60 + 30;
+  const extra = (customHours || []).filter(h => h.type === 'extra');
+  if (!extra.length) return closingMins;
+  return Math.max(
+    closingMins,
+    ...extra.map(e => {
+      const mins = parseTimeToMins(e.time_end);
+      return String(e.time_end || '').slice(0, 5) === '23:59' ? 24 * 60 : mins;
+    })
+  );
+}
+
 function reservationOverlaps(existing, startMins, durationMins) {
   const exStart = parseTimeToMins(existing.reservation_time);
   const exDur = getReservationDurationMins(existing);
@@ -962,7 +975,7 @@ function buildBookedSlotsFromReservations(reservations, slotList) {
 
 async function fetchActiveReservations(date, barber) {
   const { data } = await db.from('reservations')
-    .select('reservation_time, service, duration_mins')
+    .select('reservation_time, service')
     .eq('reservation_date', date)
     .eq('barber', barber)
     .in('status', ['confirmed', 'calling']);
@@ -1318,7 +1331,7 @@ async function selectDate(dateStr) {
   document.getElementById('slots-grid').innerHTML = '<div class="loader"><div class="spinner"></div></div>';
   // Load booked slots + custom hours together
   const [slotsRes, chRes] = await Promise.all([
-    db.from('reservations').select('reservation_time, service, status, duration_mins')
+    db.from('reservations').select('reservation_time, service, status')
       .eq('reservation_date', dateStr)
       .eq('barber', state.selectedBarber?.name || '')
       .neq('status', 'cancelled')
@@ -1351,7 +1364,7 @@ async function selectDate(dateStr) {
 
 async function loadAndRenderSlots() {
   if (state.selectedDate && state.selectedBarber?.name) {
-    const { data } = await db.from('reservations').select('reservation_time, service, status, duration_mins')
+    const { data } = await db.from('reservations').select('reservation_time, service, status')
       .eq('reservation_date', state.selectedDate)
       .eq('barber', state.selectedBarber.name)
       .neq('status', 'cancelled')
@@ -1439,11 +1452,7 @@ function renderSlots() {
   const slotsTitle = document.querySelector('.slots-title');
   if (slotsTitle) slotsTitle.innerHTML = `CRÉNEAUX DISPONIBLES <span style="color:rgba(0,0,0,0.4);font-weight:400;font-size:.6rem">(durée totale: ${durStr})</span>`;
 
-  const closingMins = 22 * 60 + 30; // 22:30 fermeture réelle
-  // Extra hours might extend closing — find max closing from extras
-  let maxClosing = extra.length > 0 
-    ? Math.max(closingMins, ...extra.map(e => parseInt(e.time_end.slice(0,2)) * 60 + parseInt(e.time_end.slice(3,5))))
-    : closingMins;
+  let maxClosing = getBookingClosingMins(state.customHours);
   // Dernier créneau 22:30 : autoriser au moins un bloc de 45 min
   maxClosing = Math.max(maxClosing, parseTimeToMins('22:30') + SLOT_BLOCK_MINS);
 
@@ -1510,8 +1519,10 @@ async function confirmBooking() {
   const serviceStr = state.selectedServices.map(s => s.name).join(' + ');
   const barber = state.selectedBarber?.name;
 
-  if (endMins > 22 * 60 + 30) {
-    showToast('Ce créneau dépasse l\'heure de fermeture (22:30) ⚠️', 'error');
+  const closingMins = Math.max(getBookingClosingMins(state.customHours), parseTimeToMins('22:30') + SLOT_BLOCK_MINS);
+  if (endMins > closingMins) {
+    const closingText = `${String(Math.floor(closingMins / 60)).padStart(2, '0')}:${String(closingMins % 60).padStart(2, '0')}`;
+    showToast(`Ce créneau dépasse l'heure de fermeture (${closingText}) ⚠️`, 'error');
     btn.disabled = false;
     btn.textContent = '✓ Confirmer le rendez-vous';
     goStep(2);
@@ -1542,8 +1553,7 @@ async function confirmBooking() {
     p_service: serviceStr,
     p_barber: barber,
     p_reservation_date: state.selectedDate,
-    p_reservation_time: state.selectedTime,
-    p_duration_mins: totalDur
+    p_reservation_time: state.selectedTime
   });
 
   if (!rpcError && rpcResult) {
@@ -1604,8 +1614,7 @@ async function confirmBooking() {
       reservation_date: state.selectedDate,
       reservation_time: state.selectedTime,
       status: 'confirmed',
-      daily_ticket: dailyTicket,
-      duration_mins: totalDur
+      daily_ticket: dailyTicket
     }).select('id, daily_ticket').single();
     insertData = res.data;
     insertError = res.error;
@@ -2427,8 +2436,7 @@ document.getElementById('btn-walkin-confirm') && document.getElementById('btn-wa
     p_service: service,
     p_barber: barber,
     p_reservation_date: today,
-    p_reservation_time: time,
-    p_duration_mins: durationMins
+    p_reservation_time: time
   });
 
   if (!rpcError && rpcResult?.ok) {
@@ -2450,8 +2458,7 @@ document.getElementById('btn-walkin-confirm') && document.getElementById('btn-wa
       reservation_date: today,
       reservation_time: time,
       status: 'confirmed',
-      daily_ticket: wiTicket,
-      duration_mins: durationMins
+      daily_ticket: wiTicket
     });
     error = res.error;
   }
@@ -2868,6 +2875,31 @@ async function renderTVMode() {
   grid.style.display = 'block';
   grid.style.overflowY = 'auto';
 
+  // Load custom hours to include extra slots
+  const { data: customHoursData } = await db.from('custom_hours').select('*').eq('date', today);
+  const customHours = customHoursData || [];
+  const extraHours = customHours.filter(h => h.type === 'extra');
+
+  // Generate extra slots from custom_hours
+  const extraSlots = [];
+  extraHours.forEach(h => {
+    let [sh, sm] = h.time_start.slice(0,5).split(':').map(Number);
+    const [eh, em] = h.time_end.slice(0,5).split(':').map(Number);
+    // Round start to nearest 15min
+    if (sm < 15) sm = 0;
+    else if (sm < 30) sm = 15;
+    else if (sm < 45) sm = 30;
+    else { sh++; sm = 0; }
+    while (sh * 60 + sm < eh * 60 + em) {
+      const slot = `${String(sh % 24).padStart(2,'0')}:${String(sm).padStart(2,'0')}`;
+      extraSlots.push(slot);
+      sm += 15; if (sm >= 60) { sh++; sm -= 60; }
+    }
+  });
+
+  // Combine ALL_SLOTS with extra slots and sort
+  const allSlots = [...new Set([...ALL_SLOTS, ...extraSlots])].sort();
+
   const colHeaders = BARBERS.map(b => `
     <div style="flex:1;text-align:center;padding:.5rem .3rem;border-left:1px solid #93c5fd;background:#bfdbfe">
       ${b.photo 
@@ -2877,9 +2909,9 @@ async function renderTVMode() {
     </div>
   `).join('');
 
-  const rows = ALL_SLOTS.map(slot => {
+  const rows = allSlots.map(slot => {
     const isPast = slot < nowHHMM;
-    const isCurrent = slot === ALL_SLOTS.find(s => s >= nowHHMM);
+    const isCurrent = slot === allSlots.find(s => s >= nowHHMM);
 
     const cells = BARBERS.map(b => {
       // Priority: calling > confirmed > done > cancelled/archived
