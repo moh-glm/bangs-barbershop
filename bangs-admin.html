@@ -2350,16 +2350,15 @@ document.getElementById('btn-add-credit').addEventListener('click', async () => 
 });
 
 // ── HISTORIQUE (grille TV) ──
-async function buildTVGridSection(all, opts) {
+function buildTVGridSection(all, opts) {
   const dateStr = opts.dateStr || getToday();
   const isToday = opts.isToday === true;
   const nowHHMM = opts.nowHHMM || null;
   const title = opts.title || "AUJOURD'HUI";
   const isPastDay = dateStr < getToday();
 
-  // Load custom hours to include extra slots
-  const { data: customHoursData } = await db.from('custom_hours').select('*').eq('date', dateStr);
-  const customHours = customHoursData || [];
+  // Get custom hours from opts (already loaded)
+  const customHours = opts.customHours || [];
   const extraHours = customHours.filter(h => h.type === 'extra');
 
   // Generate extra slots from custom_hours
@@ -2536,6 +2535,14 @@ async function renderTVHistorique() {
   });
   const sortedDates = Object.keys(byDate).sort((a, b) => b.localeCompare(a));
 
+  // Load all custom_hours once
+  const { data: allCustomHoursData } = await db.from('custom_hours').select('*');
+  const customHoursByDate = {};
+  (allCustomHoursData || []).forEach(ch => {
+    if (!customHoursByDate[ch.date]) customHoursByDate[ch.date] = [];
+    customHoursByDate[ch.date].push(ch);
+  });
+
   grid.style.display = 'block';
   grid.style.overflowY = 'auto';
   grid.innerHTML = sortedDates.map(date => {
@@ -2547,6 +2554,7 @@ async function renderTVHistorique() {
       nowHHMM: date === today ? nowHHMM : null,
       title: date === today ? "AUJOURD'HUI" : label.toUpperCase(),
       allowCancel: true,
+      customHours: customHoursByDate[date] || [],
     });
   }).join('');
 }
