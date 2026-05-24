@@ -1030,6 +1030,8 @@ const ALL_SLOTS = [
   '19:30','20:15','21:00','21:45','22:30',
 ];
 const SLOT_BLOCK_MINS = 45;
+// Returns true only if HH:MM falls on the 45-min grid
+function isOnGrid(hhmm) { const [h,m]=hhmm.split(':').map(Number); return (h*60+m)%45===0; }
 
 // ── STATE ──
 let state = {
@@ -1347,17 +1349,18 @@ async function selectDate(dateStr) {
   const extra = (state.customHours || []).filter(h => h.type === 'extra');
   const extraSlots = [];
   extra.forEach(h => {
-    let [sh, sm] = h.time_start.slice(0,5).split(':').map(Number);
+    const [sh, sm] = h.time_start.slice(0,5).split(':').map(Number);
     const [eh, em] = h.time_end.slice(0,5).split(':').map(Number);
-    if (sm < 15) sm = 0;
-    else if (sm < 45) sm = 30;
-    else { sh++; sm = 0; }
-    while (sh * 60 + sm < eh * 60 + em) {
-      extraSlots.push(`${String(sh % 24).padStart(2,'0')}:${String(sm).padStart(2,'0')}`);
-      sm += 30; if (sm >= 60) { sh++; sm -= 60; }
+    let totalMins = Math.ceil((sh * 60 + sm) / 45) * 45;
+    const endMins = eh * 60 + em;
+    while (totalMins < endMins) {
+      const hh = Math.floor(totalMins / 60) % 24;
+      const mm = totalMins % 60;
+      extraSlots.push(`${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`);
+      totalMins += 45;
     }
   });
-  const slotList = [...new Set([...(isFri ? [...ALL_SLOTS, '14:15'] : ALL_SLOTS), ...extraSlots])].sort();
+  const slotList = [...new Set([...(isFri ? [...ALL_SLOTS, '14:15'] : ALL_SLOTS), ...extraSlots])].filter(isOnGrid).sort();
   state.bookedSlots = buildBookedSlotsFromReservations(state.dayReservations, slotList);
   renderSlots();
 }
@@ -1379,17 +1382,18 @@ async function loadAndRenderSlots() {
   const extra = (state.customHours || []).filter(h => h.type === 'extra');
   const extraSlots = [];
   extra.forEach(h => {
-    let [sh, sm] = h.time_start.slice(0,5).split(':').map(Number);
+    const [sh, sm] = h.time_start.slice(0,5).split(':').map(Number);
     const [eh, em] = h.time_end.slice(0,5).split(':').map(Number);
-    if (sm < 15) sm = 0;
-    else if (sm < 45) sm = 30;
-    else { sh++; sm = 0; }
-    while (sh * 60 + sm < eh * 60 + em) {
-      extraSlots.push(`${String(sh % 24).padStart(2,'0')}:${String(sm).padStart(2,'0')}`);
-      sm += 30; if (sm >= 60) { sh++; sm -= 60; }
+    let totalMins = Math.ceil((sh * 60 + sm) / 45) * 45;
+    const endMins = eh * 60 + em;
+    while (totalMins < endMins) {
+      const hh = Math.floor(totalMins / 60) % 24;
+      const mm = totalMins % 60;
+      extraSlots.push(`${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`);
+      totalMins += 45;
     }
   });
-  const slotList = [...new Set([...(isFri ? [...ALL_SLOTS, '14:15'] : ALL_SLOTS), ...extraSlots])].sort();
+  const slotList = [...new Set([...(isFri ? [...ALL_SLOTS, '14:15'] : ALL_SLOTS), ...extraSlots])].filter(isOnGrid).sort();
   state.bookedSlots = buildBookedSlotsFromReservations(state.dayReservations || [], slotList);
   renderSlots();
 }
@@ -1410,21 +1414,18 @@ function renderSlots() {
   // Generate extra slots
   const extraSlots = [];
   extra.forEach(h => {
-    let [sh, sm] = h.time_start.slice(0,5).split(':').map(Number);
+    const [sh, sm] = h.time_start.slice(0,5).split(':').map(Number);
     const [eh, em] = h.time_end.slice(0,5).split(':').map(Number);
-    // Round start to nearest 30min
-    if (sm < 15) sm = 0;
-    else if (sm < 45) sm = 30;
-    else { sh++; sm = 0; }
-    while (sh * 60 + sm < eh * 60 + em) {
-      const slot = `${String(sh % 24).padStart(2,'0')}:${String(sm).padStart(2,'0')}`;
-      extraSlots.push(slot);
-      sm += 30; if (sm >= 60) { sh++; sm -= 60; }
+    let totalMins = Math.ceil((sh * 60 + sm) / 45) * 45;
+    const endMins = eh * 60 + em;
+    while (totalMins < endMins) {
+      extraSlots.push(`${String(Math.floor(totalMins/60)%24).padStart(2,'0')}:${String(totalMins%60).padStart(2,'0')}`);
+      totalMins += 45;
     }
   });
 
   const baseSlots = isFri ? [...ALL_SLOTS, '14:15'] : ALL_SLOTS;
-  const allSlots = [...new Set([...baseSlots, ...extraSlots])].sort();
+  const allSlots = [...new Set([...baseSlots, ...extraSlots])].filter(isOnGrid).sort();
 
   const validSlots = allSlots.filter(s => {
     const h = parseInt(s.split(':')[0]);
