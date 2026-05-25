@@ -51,6 +51,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <style>
+/* ── LIGHT MODE (default) ── */
 :root {
   --teal: #222222;
   --teal-dark: #111111;
@@ -62,17 +63,323 @@
   --card: #ffffff;
   --card2: #f0f0f0;
   --border: rgba(0,0,0,0.12);
+  /* theme-aware */
+  --text-primary: #111111;
+  --text-secondary: rgba(0,0,0,0.5);
+  --text-muted: rgba(0,0,0,0.3);
+  --surface: #ffffff;
+  --surface2: #f0f0f0;
+  --nav-bg: rgba(255,255,255,0.95);
+  --input-bg: #ffffff;
+  --btn-primary-bg: #111111;
+  --btn-primary-color: #ffffff;
+  --hero-bg1: #e8e8e8;
+  --hero-bg2: #f5f5f5;
+  --hero-bg3: #eeeeee;
+  --slot-bg: #f0f0f0;
+}
+
+/* ── DARK MODE ── */
+body.dark {
+  --bg: #0d0d0d;
+  --card: #1a1a1a;
+  --card2: #222222;
+  --border: rgba(255,255,255,0.1);
+  --text-primary: #f0f0f0;
+  --text-secondary: rgba(255,255,255,0.5);
+  --text-muted: rgba(255,255,255,0.28);
+  --surface: #1a1a1a;
+  --surface2: #222222;
+  --nav-bg: rgba(18,18,18,0.97);
+  --input-bg: #1a1a1a;
+  --btn-primary-bg: #f0f0f0;
+  --btn-primary-color: #111111;
+  --hero-bg1: #111111;
+  --hero-bg2: #0d0d0d;
+  --hero-bg3: #141414;
+  --slot-bg: #222222;
+  --teal: #cccccc;
+  --teal-dark: #eeeeee;
+  --white: #f0f0f0;
+  --gold: #e0e0e0;
 }
 
 * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
 
 body {
-  background: #f5f5f5;
-  color: #111111;
+  background: var(--bg);
+  color: var(--text-primary);
   font-family: 'DM Sans', sans-serif;
   min-height: 100vh;
   overflow-x: hidden;
+  transition: background .3s, color .3s;
 }
+
+/* ── DARK MODE — COMPREHENSIVE OVERRIDES ── */
+
+/* All white/light backgrounds → dark surface */
+body.dark,
+body.dark .page,
+body.dark #page-home,
+body.dark #page-booking,
+body.dark #page-hours,
+body.dark #page-boutique,
+body.dark #page-reviews,
+body.dark .hours-content,
+body.dark #stats-mode,
+body.dark #splash {
+  background: var(--bg) !important;
+  color: var(--text-primary) !important;
+}
+
+body.dark #page-home {
+  background: linear-gradient(160deg, #111 0%, #0d0d0d 55%, #121212 100%) !important;
+}
+
+/* Cards, surfaces */
+body.dark .service-card,
+body.dark .barber-card,
+body.dark .summary-card,
+body.dark .hours-card,
+body.dark .booking-card,
+body.dark .contact-card,
+body.dark #live-queue > div,
+body.dark #live-queue > div > div,
+body.dark .steps,
+body.dark [style*="background:#ffffff"],
+body.dark [style*="background: #ffffff"],
+body.dark [style*="background:#f5f5f5"],
+body.dark [style*="background: #f5f5f5"],
+body.dark [style*="background:#f0f0f0"],
+body.dark [style*="background: #f0f0f0"],
+body.dark [style*="background:white"],
+body.dark [style*="background: white"] {
+  background: var(--surface) !important;
+  border-color: var(--border) !important;
+  color: var(--text-primary) !important;
+}
+
+/* Page headers */
+body.dark .page-header {
+  background: #111 !important;
+  border-color: var(--border) !important;
+}
+
+/* Nav */
+body.dark .bottom-nav {
+  background: rgba(13,13,13,0.97) !important;
+  border-top-color: var(--border) !important;
+}
+body.dark .nav-item { color: rgba(255,255,255,0.3) !important; }
+body.dark .nav-item.active { color: #f0f0f0 !important; }
+
+/* Inputs / forms */
+body.dark .form-input,
+body.dark input,
+body.dark select,
+body.dark textarea {
+  background: #1a1a1a !important;
+  border-color: rgba(255,255,255,0.12) !important;
+  color: #f0f0f0 !important;
+}
+body.dark input::placeholder,
+body.dark textarea::placeholder { color: rgba(255,255,255,0.28) !important; }
+body.dark .form-label { color: rgba(255,255,255,0.45) !important; }
+
+/* Buttons */
+body.dark .btn-primary { background: #f0f0f0 !important; color: #111 !important; }
+body.dark .btn-next { background: #f0f0f0 !important; color: #111 !important; }
+body.dark .btn-next:disabled { background: rgba(255,255,255,0.08) !important; color: rgba(255,255,255,0.2) !important; }
+body.dark .btn-back { border-color: rgba(255,255,255,0.15) !important; color: rgba(255,255,255,0.4) !important; background: transparent !important; }
+
+/* Slots / calendar */
+body.dark .slot { background: #222 !important; border-color: rgba(255,255,255,0.1) !important; color: #f0f0f0 !important; }
+body.dark .slot:hover:not(.booked) { border-color: #f0f0f0 !important; background: #2a2a2a !important; }
+body.dark .slot.selected { background: #f0f0f0 !important; color: #111 !important; }
+body.dark .slot.booked { background: #0f172a !important; }
+body.dark .cal-nav button { background: transparent !important; border-color: rgba(255,255,255,0.15) !important; color: #f0f0f0 !important; }
+body.dark .cal-day { color: #ccc !important; }
+body.dark .cal-day.today { color: #fff !important; font-weight:700; }
+body.dark .cal-day.disabled { color: rgba(255,255,255,0.15) !important; }
+body.dark .cal-day.selected { background: #f0f0f0 !important; color: #111 !important; }
+body.dark .cal-day:hover:not(.disabled):not(.empty) { background: rgba(255,255,255,0.07) !important; border-color: rgba(255,255,255,0.3) !important; }
+body.dark .cal-month { color: #f0f0f0 !important; }
+body.dark .cal-day-name { color: rgba(255,255,255,0.3) !important; }
+
+/* Steps */
+body.dark .step-circle { border-color: rgba(255,255,255,0.15) !important; color: rgba(255,255,255,0.25) !important; }
+body.dark .step.active .step-circle { border-color: #f0f0f0 !important; color: #f0f0f0 !important; background: rgba(255,255,255,0.05) !important; }
+body.dark .step.done .step-circle { background: #f0f0f0 !important; color: #111 !important; border-color: #f0f0f0 !important; }
+body.dark .step-label { color: rgba(255,255,255,0.25) !important; }
+body.dark .step.active .step-label { color: #f0f0f0 !important; }
+body.dark .step-line { background: rgba(255,255,255,0.08) !important; }
+body.dark .step-line.done { background: #f0f0f0 !important; }
+
+/* All inline colored text → light */
+body.dark [style*="color:#111111"],
+body.dark [style*="color: #111111"],
+body.dark [style*="color:#000000"],
+body.dark [style*="color: #000000"],
+body.dark [style*="color:#222222"],
+body.dark [style*="color: #222222"],
+body.dark [style*="color:#333333"],
+body.dark [style*="color: #333333"] {
+  color: #e0e0e0 !important;
+}
+body.dark [style*="color:rgba(0,0,0,0.5)"],
+body.dark [style*="color: rgba(0,0,0,0.5)"],
+body.dark [style*="color:rgba(0,0,0,0.45)"],
+body.dark [style*="color:rgba(0,0,0,0.4)"] { color: rgba(255,255,255,0.45) !important; }
+body.dark [style*="color:rgba(0,0,0,0.3)"],
+body.dark [style*="color:rgba(0,0,0,0.25)"] { color: rgba(255,255,255,0.3) !important; }
+
+/* Hero text */
+body.dark .hero-logo,
+body.dark .hero-sub,
+body.dark .hero-label,
+body.dark .hero-desc { color: #f0f0f0 !important; }
+body.dark .hero-stars span { color: #f0f0f0 !important; }
+body.dark .hero-divider { background: linear-gradient(90deg,transparent,#f0f0f0,transparent) !important; }
+body.dark .hero-info-item .val { color: #f0f0f0 !important; }
+body.dark .hero-info-item .lbl { color: rgba(255,255,255,0.3) !important; }
+body.dark .seo-intro { color: rgba(255,255,255,0.4) !important; }
+
+/* Service / barber cards text */
+body.dark .service-name,
+body.dark .service-price { color: #f0f0f0 !important; }
+body.dark .service-duration { color: rgba(255,255,255,0.35) !important; }
+body.dark .barber-name { color: #f0f0f0 !important; }
+body.dark .barber-avatar { background: rgba(255,255,255,0.08) !important; border-color: rgba(255,255,255,0.1) !important; }
+
+/* Summary */
+body.dark .summary-key { color: rgba(255,255,255,0.4) !important; }
+body.dark .summary-val { color: #f0f0f0 !important; }
+body.dark .summary-row { border-color: rgba(255,255,255,0.05) !important; }
+
+/* Hours */
+body.dark .hours-day { color: rgba(255,255,255,0.4) !important; }
+body.dark .hours-time { color: #f0f0f0 !important; }
+body.dark .hours-row { border-color: rgba(255,255,255,0.05) !important; }
+body.dark .hours-card { border-left-color: #f0f0f0 !important; }
+
+/* Booking card */
+body.dark .booking-card { border-left-color: #ccc !important; }
+body.dark .bc-service { color: #f0f0f0 !important; }
+body.dark .bc-date { color: #ccc !important; }
+body.dark .bc-name { color: rgba(255,255,255,0.35) !important; }
+body.dark .bc-status { background: rgba(255,255,255,0.07) !important; border-color: rgba(255,255,255,0.15) !important; color: #ccc !important; }
+
+/* Contact icons */
+body.dark .contact-icon { background: rgba(255,255,255,0.08) !important; border-color: rgba(255,255,255,0.1) !important; }
+body.dark .contact-lbl { color: rgba(255,255,255,0.35) !important; }
+body.dark .contact-val { color: #f0f0f0 !important; }
+
+/* Modals */
+body.dark #order-modal { background: rgba(0,0,0,0.9) !important; }
+body.dark #order-modal > div,
+body.dark #barber-select-modal > div,
+body.dark #edit-service-modal > div {
+  background: #1a1a1a !important;
+  border-color: rgba(255,255,255,0.1) !important;
+}
+body.dark #order-modal h2 { color: #f0f0f0 !important; }
+body.dark #order-modal button[onclick="closeOrderModal()"] { color: rgba(255,255,255,0.4) !important; }
+
+/* Toasts */
+body.dark .toast.success { background: #0a2e18 !important; border-color: #1a5e30 !important; }
+body.dark .toast.error { background: #2e0a0a !important; border-color: #5e1a1a !important; }
+
+/* Splash */
+body.dark #splash { background: #0d0d0d !important; }
+body.dark #splash-logo div { background: linear-gradient(135deg,#f0f0f0,#aaa,#f0f0f0) !important; }
+body.dark #splash-bar { background: linear-gradient(90deg,transparent,#f0f0f0,transparent) !important; }
+
+/* Top controls */
+body.dark #top-controls .ctrl-btn { background: #1a1a1a; border-color: rgba(255,255,255,0.12); color: #f0f0f0; }
+body.dark #top-controls .ctrl-btn.active { background: #f0f0f0; color: #111; }
+
+/* live queue items */
+body.dark #queue-content,
+body.dark #my-ticket-banner { color: #f0f0f0 !important; }
+
+/* Empty state */
+body.dark .empty-state { color: rgba(255,255,255,0.25) !important; }
+
+/* Inline divs with hardcoded backgrounds inside cards/sections */
+body.dark div[style*="background:#ffffff"],
+body.dark div[style*="background: #ffffff"],
+body.dark div[style*="background:#f5f5f5"],
+body.dark div[style*="background: #f5f5f5"],
+body.dark div[style*="background:#f0f0f0"],
+body.dark div[style*="background: #f0f0f0"],
+body.dark div[style*="background:white"],
+body.dark div[style*="background: white"] {
+  background: #1a1a1a !important;
+  color: #f0f0f0 !important;
+}
+body.dark span[style*="color:#111"],
+body.dark span[style*="color: #111"],
+body.dark p[style*="color:#111"],
+body.dark p[style*="color: #111"],
+body.dark h1[style*="color:#111"],
+body.dark h2[style*="color:#111"],
+body.dark h3[style*="color:#111"],
+body.dark div[style*="color:#111"],
+body.dark div[style*="color: #111"] { color: #e0e0e0 !important; }
+
+/* Products grid */
+body.dark #products-grid > div,
+body.dark #products-list > div { background: #1a1a1a !important; border-color: rgba(255,255,255,0.08) !important; }
+
+/* Page header h1 */
+body.dark .page-header h1,
+body.dark .page-header .label { color: #f0f0f0 !important; }
+
+/* Inline border colors */
+body.dark [style*="border:1px solid rgba(0,0,0"] { border-color: rgba(255,255,255,0.1) !important; }
+body.dark [style*="border-top:2px solid #000"],
+body.dark [style*="border-top:3px solid #000"],
+body.dark [style*="border-left:3px solid #000"] { border-color: #f0f0f0 !important; }
+
+/* btn-cancel / btn-delete keep their red tones */
+
+/* ── LANG / THEME TOGGLE BUTTON ── */
+#top-controls {
+  position: fixed;
+  top: env(safe-area-inset-top, 0);
+  right: 0;
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .6rem .8rem;
+}
+.ctrl-btn {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  font-family: 'DM Sans', sans-serif;
+  font-size: .6rem;
+  font-weight: 600;
+  letter-spacing: .08em;
+  cursor: pointer;
+  padding: .35rem .6rem;
+  transition: all .2s;
+  text-transform: uppercase;
+  line-height: 1;
+}
+.ctrl-btn:hover { border-color: var(--text-primary); }
+.ctrl-btn.active { background: var(--text-primary); color: var(--bg); }
+
+/* RTL support for Arabic */
+body.lang-ar { direction: rtl; }
+body.lang-ar .bottom-nav { direction: rtl; }
+body.lang-ar .page-header, body.lang-ar .step-content, body.lang-ar .hours-content { text-align: right; }
+body.lang-ar .summary-row { flex-direction: row-reverse; }
+body.lang-ar .service-info { flex-direction: row-reverse; }
+body.lang-ar .contact-card { flex-direction: row-reverse; }
+body.lang-ar .barber-card { direction: rtl; }
+body.lang-ar .form-input { text-align: right; direction: rtl; }
 
 /* ── PAGES ── */
 .page { display: none; min-height: 100vh; }
@@ -430,6 +737,16 @@ body {
 </head>
 <body>
 
+<!-- TOP CONTROLS: Dark mode + Language -->
+<div id="top-controls">
+  <!-- Language -->
+  <button class="ctrl-btn active" id="lang-fr" onclick="setLang('fr')">FR</button>
+  <button class="ctrl-btn" id="lang-ar" onclick="setLang('ar')">ع</button>
+  <button class="ctrl-btn" id="lang-en" onclick="setLang('en')">EN</button>
+  <!-- Dark mode -->
+  <button class="ctrl-btn" id="btn-theme" onclick="toggleTheme()" title="Mode nuit/jour">☀️</button>
+</div>
+
 <!-- SPLASH SCREEN -->
 <div id="splash" style="position:fixed;inset:0;background:#f5f5f5;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem">
   <div id="splash-logo" style="opacity:0;transform:scale(0.6);transition:opacity .6s ease, transform .6s cubic-bezier(0.34,1.56,0.64,1)">
@@ -465,13 +782,7 @@ body {
     <p class="hero-sub">Barber Shop</p>
     <div class="hero-divider"></div>
     <p class="hero-desc">Style · Précision · Excellence</p>
-    <p class="seo-intro">
-      <strong>BANGS Barber Shop</strong> — barbier et coiffure homme en Algérie.
-      Réservez en ligne votre <em>coupe</em>, <em>dégradé</em>, <em>fade</em> ou <em>barbe</em>
-      avec Younes, Mohamed, Nadir ou Islem. Ouvert 6&nbsp;jours sur&nbsp;7, 10h–22h30.
-      Tél. <a href="tel:+213551258141" style="color:inherit">0551&nbsp;258&nbsp;141</a>
-      · <a href="https://www.instagram.com/barber_bangs_dz" target="_blank" rel="noopener noreferrer" style="color:inherit">@barber_bangs_dz</a>
-    </p>
+    
     <button class="btn-primary" id="btn-hero">
       ✂ Réserver maintenant
     </button>
@@ -3498,6 +3809,414 @@ async function checkUpcomingTickets() {
 
 // Check every 30 seconds
 setInterval(checkUpcomingTickets, 30000);
+
+// ── DARK MODE ──
+function toggleTheme() {
+  const isDark = document.body.classList.toggle('dark');
+  localStorage.setItem('bangs_theme', isDark ? 'dark' : 'light');
+  document.getElementById('btn-theme').textContent = isDark ? '🌙' : '☀️';
+}
+
+(function initTheme() {
+  const saved = localStorage.getItem('bangs_theme');
+  if (saved === 'dark') {
+    document.body.classList.add('dark');
+    const btn = document.getElementById('btn-theme');
+    if (btn) btn.textContent = '🌙';
+  }
+})();
+
+// ── LANGUAGE SYSTEM ──
+const TRANSLATIONS = {
+  fr: {
+    // Nav
+    nav_home: 'Accueil',
+    nav_book: 'Réserver',
+    nav_reviews: 'Avis',
+    nav_hours: 'Horaires',
+    nav_boutique: 'Boutique',
+    // Home
+    hero_label: 'Professional Hairdressers',
+    hero_sub: 'Barber Shop',
+    hero_desc: 'Style · Précision · Excellence',
+    hero_btn: '✂ Réserver maintenant',
+    hero_open: 'Ouverture',
+    hero_close: 'Fermeture',
+    hero_avail: 'Disponible',
+    live_queue: '🔴 Live — File d\'attente',
+    contact_title: 'Contact & réseaux',
+    // Booking
+    book_label: 'Nouveau rendez-vous',
+    book_title: 'Réservation',
+    step1: 'Service',
+    step2: 'Date',
+    step3: 'Info',
+    step4: 'Confirm',
+    choose_barber: 'Choisir le coiffeur | اختر الحلاق',
+    btn_next1: 'Choisir la date →',
+    slots_title: 'Créneaux disponibles',
+    btn_next2: 'Continuer →',
+    btn_back: '← Retour',
+    your_name: 'Votre nom complet',
+    name_ph: 'Ex: Ahmed Benali',
+    phone_lbl: 'Numéro de téléphone',
+    phone_ph: 'Ex: 0551258141',
+    btn_next3: 'Voir le résumé →',
+    sum_service: 'Service',
+    sum_barber: 'Coiffeur',
+    sum_date: 'Date',
+    sum_time: 'Heure',
+    sum_name: 'Nom',
+    sum_phone: 'Téléphone',
+    sum_price: 'Prix',
+    btn_confirm: '✓ Confirmer le rendez-vous',
+    success_title: 'Réservé!',
+    success_msg: 'À bientôt chez BANGS! ✂️',
+    btn_home: 'Retour à l\'accueil',
+    btn_review: '⭐ Laisser un avis',
+    // Hours
+    hours_label: 'Informations',
+    hours_title: 'Horaires & Contact',
+    hours_section: 'Horaires d\'ouverture',
+    days_sat_thu: 'Samedi — Jeudi',
+    day_fri: 'Vendredi',
+    // Reviews
+    rev_label: 'Témoignages',
+    rev_title: 'Avis clients ⭐',
+    rev_form_title: 'Laisser un avis | اترك تقييمك',
+    rev_name: 'Votre nom',
+    rev_barber: 'Coiffeur',
+    rev_choose: 'Choisir...',
+    rev_note: 'Note',
+    rev_comment: 'Commentaire (optionnel)',
+    rev_ph: 'Super coiffure...',
+    rev_btn: 'Envoyer ⭐',
+    // Boutique
+    boutique_title: 'Boutique 🛍️',
+    // Order modal
+    order_title: 'Commander',
+    order_name: 'Nom',
+    order_name_ph: 'Votre nom',
+    order_phone: 'Téléphone',
+    order_qty: 'Quantité',
+    order_btn: '✓ Commander',
+  },
+  ar: {
+    nav_home: 'الرئيسية',
+    nav_book: 'حجز',
+    nav_reviews: 'آراء',
+    nav_hours: 'المواعيد',
+    nav_boutique: 'متجر',
+    hero_label: 'حلاقون محترفون',
+    hero_sub: 'صالون حلاقة',
+    hero_desc: 'أناقة · دقة · تميز',
+    hero_btn: '✂ احجز الآن',
+    hero_open: 'الفتح',
+    hero_close: 'الإغلاق',
+    hero_avail: 'متاح',
+    live_queue: '🔴 مباشر — قائمة الانتظار',
+    contact_title: 'تواصل معنا',
+    book_label: 'موعد جديد',
+    book_title: 'الحجز',
+    step1: 'الخدمة',
+    step2: 'التاريخ',
+    step3: 'المعلومات',
+    step4: 'تأكيد',
+    choose_barber: 'اختر الحلاق',
+    btn_next1: 'اختر التاريخ ←',
+    slots_title: 'الأوقات المتاحة',
+    btn_next2: 'متابعة ←',
+    btn_back: 'رجوع →',
+    your_name: 'الاسم الكامل',
+    name_ph: 'مثال: أحمد بن علي',
+    phone_lbl: 'رقم الهاتف',
+    phone_ph: 'مثال: 0551258141',
+    btn_next3: 'عرض الملخص ←',
+    sum_service: 'الخدمة',
+    sum_barber: 'الحلاق',
+    sum_date: 'التاريخ',
+    sum_time: 'الوقت',
+    sum_name: 'الاسم',
+    sum_phone: 'الهاتف',
+    sum_price: 'السعر',
+    btn_confirm: '✓ تأكيد الموعد',
+    success_title: 'تم الحجز!',
+    success_msg: 'نراك قريباً في BANGS! ✂️',
+    btn_home: 'العودة للرئيسية',
+    btn_review: '⭐ اترك تقييماً',
+    hours_label: 'معلومات',
+    hours_title: 'المواعيد والتواصل',
+    hours_section: 'ساعات العمل',
+    days_sat_thu: 'السبت — الخميس',
+    day_fri: 'الجمعة',
+    rev_label: 'آراء العملاء',
+    rev_title: 'تقييمات العملاء ⭐',
+    rev_form_title: 'اترك تقييمك',
+    rev_name: 'اسمك',
+    rev_barber: 'الحلاق',
+    rev_choose: 'اختر...',
+    rev_note: 'التقييم',
+    rev_comment: 'تعليق (اختياري)',
+    rev_ph: 'قصة شعر رائعة...',
+    rev_btn: 'إرسال ⭐',
+    boutique_title: 'المتجر 🛍️',
+    order_title: 'طلب',
+    order_name: 'الاسم',
+    order_name_ph: 'اسمك',
+    order_phone: 'الهاتف',
+    order_qty: 'الكمية',
+    order_btn: '✓ تأكيد الطلب',
+  },
+  en: {
+    nav_home: 'Home',
+    nav_book: 'Book',
+    nav_reviews: 'Reviews',
+    nav_hours: 'Hours',
+    nav_boutique: 'Shop',
+    hero_label: 'Professional Hairdressers',
+    hero_sub: 'Barber Shop',
+    hero_desc: 'Style · Precision · Excellence',
+    hero_btn: '✂ Book Now',
+    hero_open: 'Opens',
+    hero_close: 'Closes',
+    hero_avail: 'Available',
+    live_queue: '🔴 Live — Queue',
+    contact_title: 'Contact & Social',
+    book_label: 'New Appointment',
+    book_title: 'Book',
+    step1: 'Service',
+    step2: 'Date',
+    step3: 'Info',
+    step4: 'Confirm',
+    choose_barber: 'Choose your barber',
+    btn_next1: 'Choose date →',
+    slots_title: 'Available slots',
+    btn_next2: 'Continue →',
+    btn_back: '← Back',
+    your_name: 'Full name',
+    name_ph: 'Ex: Ahmed Benali',
+    phone_lbl: 'Phone number',
+    phone_ph: 'Ex: 0551258141',
+    btn_next3: 'See summary →',
+    sum_service: 'Service',
+    sum_barber: 'Barber',
+    sum_date: 'Date',
+    sum_time: 'Time',
+    sum_name: 'Name',
+    sum_phone: 'Phone',
+    sum_price: 'Price',
+    btn_confirm: '✓ Confirm Appointment',
+    success_title: 'Booked!',
+    success_msg: 'See you soon at BANGS! ✂️',
+    btn_home: 'Back to Home',
+    btn_review: '⭐ Leave a review',
+    hours_label: 'Info',
+    hours_title: 'Hours & Contact',
+    hours_section: 'Opening Hours',
+    days_sat_thu: 'Saturday — Thursday',
+    day_fri: 'Friday',
+    rev_label: 'Testimonials',
+    rev_title: 'Customer Reviews ⭐',
+    rev_form_title: 'Leave a review',
+    rev_name: 'Your name',
+    rev_barber: 'Barber',
+    rev_choose: 'Choose...',
+    rev_note: 'Rating',
+    rev_comment: 'Comment (optional)',
+    rev_ph: 'Great haircut...',
+    rev_btn: 'Submit ⭐',
+    boutique_title: 'Shop 🛍️',
+    order_title: 'Order',
+    order_name: 'Name',
+    order_name_ph: 'Your name',
+    order_phone: 'Phone',
+    order_qty: 'Quantity',
+    order_btn: '✓ Place Order',
+  }
+};
+
+let currentLang = localStorage.getItem('bangs_lang') || 'fr';
+
+function t(key) {
+  return (TRANSLATIONS[currentLang] && TRANSLATIONS[currentLang][key]) || TRANSLATIONS['fr'][key] || key;
+}
+
+function applyTranslations() {
+  const lang = currentLang;
+  const isAr = lang === 'ar';
+  document.documentElement.lang = lang;
+  document.body.classList.toggle('lang-ar', isAr);
+
+  // Nav labels
+  const navHome = document.querySelector('#nav-home');
+  const navBook = document.querySelector('#nav-booking');
+  const navRev  = document.querySelector('#nav-reviews');
+  const navHrs  = document.querySelector('#nav-hours');
+  const navBou  = document.querySelector('#nav-boutique');
+  if (navHome) navHome.childNodes[navHome.childNodes.length-1].textContent = t('nav_home');
+  if (navBook) navBook.childNodes[navBook.childNodes.length-1].textContent = t('nav_book');
+  if (navRev)  navRev.childNodes[navRev.childNodes.length-1].textContent  = t('nav_reviews');
+  if (navHrs)  navHrs.childNodes[navHrs.childNodes.length-1].textContent  = t('nav_hours');
+  if (navBou)  navBou.childNodes[navBou.childNodes.length-1].textContent  = t('nav_boutique');
+
+  // Hero
+  const heroLabel = document.querySelector('.hero-label');
+  if (heroLabel) heroLabel.textContent = t('hero_label');
+  const heroSub = document.querySelector('.hero-sub');
+  if (heroSub) heroSub.textContent = t('hero_sub');
+  const heroDesc = document.querySelector('.hero-desc');
+  if (heroDesc) heroDesc.textContent = t('hero_desc');
+  const heroBtn = document.getElementById('btn-hero');
+  if (heroBtn) heroBtn.textContent = t('hero_btn');
+  const heroInfoItems = document.querySelectorAll('.hero-info-item .lbl');
+  if (heroInfoItems[0]) heroInfoItems[0].textContent = t('hero_open');
+  if (heroInfoItems[1]) heroInfoItems[1].textContent = t('hero_close');
+  if (heroInfoItems[2]) heroInfoItems[2].textContent = t('hero_avail');
+  const liveQueueLabel = document.querySelector('#live-queue > div > div:first-child');
+  if (liveQueueLabel) liveQueueLabel.textContent = t('live_queue');
+  const contactTitle = document.querySelector('p[style*="Contact"]') || [...document.querySelectorAll('p')].find(p => p.textContent.includes('Contact'));
+  const allSmallPs = document.querySelectorAll('p');
+  allSmallPs.forEach(p => {
+    if (p.textContent.trim() === 'Contact & réseaux' || p.textContent.trim() === 'Contact & Social' || p.textContent.trim() === 'تواصل معنا') {
+      p.textContent = t('contact_title');
+    }
+  });
+
+  // Booking page
+  const bookLabel = document.querySelector('#page-booking .label');
+  if (bookLabel) bookLabel.textContent = t('book_label');
+  const bookH1 = document.querySelector('#page-booking h1');
+  if (bookH1) bookH1.textContent = t('book_title');
+  const stepLabels = document.querySelectorAll('.step-label');
+  const stepKeys = ['step1','step2','step3','step4'];
+  stepLabels.forEach((el,i) => { if (stepKeys[i]) el.textContent = t(stepKeys[i]); });
+
+  const chooseBarberLabel = document.querySelector('label[for="barbers-list"], .form-label[style*="color:#111"]');
+  const allFormLabels = document.querySelectorAll('.form-label');
+  allFormLabels.forEach(l => {
+    const txt = l.textContent.trim();
+    if (txt.includes('Choisir le coiffeur') || txt.includes('اختر الحلاق') || txt.includes('Choose your barber')) l.textContent = t('choose_barber');
+    else if (txt === 'Votre nom complet' || txt === 'الاسم الكامل' || txt === 'Full name') l.textContent = t('your_name');
+    else if (txt === 'Numéro de téléphone' || txt === 'رقم الهاتف' || txt === 'Phone number') l.textContent = t('phone_lbl');
+  });
+
+  const btn1 = document.getElementById('btn-next-1');
+  if (btn1 && !btn1.disabled) btn1.textContent = t('btn_next1');
+  else if (btn1) btn1.setAttribute('data-label', t('btn_next1'));
+  const btn2 = document.getElementById('btn-next-2');
+  if (btn2) btn2.textContent = t('btn_next2');
+  const btn3 = document.getElementById('btn-next-3');
+  if (btn3) btn3.textContent = t('btn_next3');
+  const back2 = document.getElementById('btn-back-2');
+  if (back2) back2.textContent = t('btn_back');
+  const back3 = document.getElementById('btn-back-3');
+  if (back3) back3.textContent = t('btn_back');
+  const back4 = document.getElementById('btn-back-4');
+  if (back4) back4.textContent = t('btn_back');
+  const slotTitle = document.querySelector('.slots-title');
+  if (slotTitle) slotTitle.textContent = t('slots_title');
+  const inpName = document.getElementById('inp-name');
+  if (inpName) inpName.placeholder = t('name_ph');
+  const inpPhone = document.getElementById('inp-phone');
+  if (inpPhone) inpPhone.placeholder = t('phone_ph');
+
+  // Summary keys
+  const sumKeys = document.querySelectorAll('.summary-key');
+  const sumKeyMap = {
+    'Service': 'sum_service', 'Coiffeur': 'sum_barber', 'Barber': 'sum_barber',
+    'Date': 'sum_date', 'Heure': 'sum_time', 'Time': 'sum_time',
+    'Nom': 'sum_name', 'Name': 'sum_name', 'Téléphone': 'sum_phone', 'Phone': 'sum_phone',
+    'Prix': 'sum_price', 'Price': 'sum_price',
+    'الخدمة': 'sum_service', 'الحلاق': 'sum_barber', 'التاريخ': 'sum_date',
+    'الوقت': 'sum_time', 'الاسم': 'sum_name', 'الهاتف': 'sum_phone', 'السعر': 'sum_price'
+  };
+  sumKeys.forEach(el => {
+    const key = sumKeyMap[el.textContent.trim()];
+    if (key) el.textContent = t(key);
+  });
+  const btnConfirm = document.getElementById('btn-confirm');
+  if (btnConfirm) btnConfirm.textContent = t('btn_confirm');
+  const successH2 = document.querySelector('#step-5 h2');
+  if (successH2) successH2.textContent = t('success_title');
+  const successMsg = document.querySelector('#step-5 p');
+  if (successMsg) successMsg.textContent = t('success_msg');
+  const btnSuccess = document.getElementById('btn-success');
+  if (btnSuccess) btnSuccess.textContent = t('btn_home');
+
+  // Hours page
+  const hoursLabel = document.querySelector('#page-hours .label');
+  if (hoursLabel) hoursLabel.textContent = t('hours_label');
+  const hoursH1 = document.querySelector('#page-hours h1');
+  if (hoursH1) hoursH1.textContent = t('hours_title');
+  const hoursSection = document.querySelector('.hours-content > p');
+  if (hoursSection) hoursSection.textContent = t('hours_section');
+  const hoursDays = document.querySelectorAll('.hours-day');
+  if (hoursDays[0]) hoursDays[0].textContent = t('days_sat_thu');
+  if (hoursDays[1]) hoursDays[1].textContent = t('day_fri');
+
+  // Reviews page
+  const revLabel = document.querySelector('#page-reviews .label');
+  if (revLabel) revLabel.textContent = t('rev_label');
+  const revH1 = document.querySelector('#page-reviews h1');
+  if (revH1) revH1.textContent = t('rev_title');
+  const revFormTitle = document.querySelector('#page-reviews .form-group')?.closest('div')?.querySelector('p');
+  if (revFormTitle) revFormTitle.textContent = t('rev_form_title');
+  const revNameLabel = document.querySelector('label[for="rev-name"]') || [...document.querySelectorAll('.form-label')].find(l => l.nextElementSibling?.id==='rev-name');
+  if (revNameLabel) revNameLabel.textContent = t('rev_name');
+  const revBarberLabel = [...document.querySelectorAll('.form-label')].find(l => l.nextElementSibling?.id==='rev-barber');
+  if (revBarberLabel) revBarberLabel.textContent = t('rev_barber');
+  const revChoose = document.querySelector('#rev-barber option[value=""]');
+  if (revChoose) revChoose.textContent = t('rev_choose');
+  const revNoteLabel = [...document.querySelectorAll('.form-label')].find(l => l.nextElementSibling?.id==='star-picker');
+  if (revNoteLabel) revNoteLabel.textContent = t('rev_note');
+  const revCommentLabel = [...document.querySelectorAll('.form-label')].find(l => l.nextElementSibling?.id==='rev-comment');
+  if (revCommentLabel) revCommentLabel.textContent = t('rev_comment');
+  const revComment = document.getElementById('rev-comment');
+  if (revComment) revComment.placeholder = t('rev_ph');
+  const revBtn = document.getElementById('btn-submit-review');
+  if (revBtn) revBtn.textContent = t('rev_btn');
+
+  // Boutique
+  const boutH1 = document.querySelector('#page-boutique h1');
+  if (boutH1) boutH1.textContent = t('boutique_title');
+
+  // Order modal
+  document.querySelectorAll('.form-label').forEach(l => {
+    if (l.textContent.trim() === 'Nom' || l.textContent.trim() === 'Name' || l.textContent.trim() === 'الاسم') {
+      const sib = l.nextElementSibling;
+      if (sib && (sib.id==='order-name')) l.textContent = t('order_name');
+    }
+    if (l.textContent.trim() === 'Téléphone' || l.textContent.trim() === 'Phone' || l.textContent.trim() === 'الهاتف') {
+      const sib = l.nextElementSibling;
+      if (sib && sib.id==='order-phone') l.textContent = t('order_phone');
+    }
+    if (l.textContent.trim() === 'Quantité' || l.textContent.trim() === 'Quantity' || l.textContent.trim() === 'الكمية') l.textContent = t('order_qty');
+  });
+  const orderName = document.getElementById('order-name');
+  if (orderName) orderName.placeholder = t('order_name_ph');
+  const orderBtn = document.getElementById('btn-order-confirm');
+  if (orderBtn) orderBtn.textContent = t('order_btn');
+
+  // Update language button states
+  ['fr','ar','en'].forEach(l => {
+    const btn = document.getElementById('lang-'+l);
+    if (btn) btn.classList.toggle('active', l === lang);
+  });
+
+  // Update btn-next-1 text
+  if (btn1) btn1.textContent = t('btn_next1');
+}
+
+function setLang(lang) {
+  currentLang = lang;
+  localStorage.setItem('bangs_lang', lang);
+  applyTranslations();
+}
+
+// Init lang on load
+document.addEventListener('DOMContentLoaded', () => {
+  applyTranslations();
+});
 
 </script>
 
