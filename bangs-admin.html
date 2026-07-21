@@ -740,8 +740,9 @@ body {
     <!-- Horaires Custom -->
     <div style="padding:.8rem 1.5rem;font-size:.6rem;letter-spacing:.3em;color:#80cfff;text-transform:uppercase;margin-top:.5rem">⏰ Horaires Custom | أوقات مخصصة</div>
     <div style="padding:0 1.5rem 1rem;display:flex;flex-direction:column;gap:.7rem">
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.7rem">
-        <input class="form-input" id="ch-date" type="date" style="font-size:.8rem">
+      <div style="display:grid;grid-template-columns:1fr 1fr 0.95fr;gap:.7rem">
+        <input class="form-input" id="ch-date-start" type="date" style="font-size:.8rem">
+        <input class="form-input" id="ch-date-end" type="date" style="font-size:.8rem">
         <select class="form-input" id="ch-type" style="font-size:.8rem;cursor:pointer">
           <option value="block">🔴 Bloquer heures</option>
           <option value="extra">🟢 Ajouter heures</option>
@@ -761,7 +762,7 @@ body {
         </div>
       </div>
       <button id="btn-add-ch" style="background:rgba(128,207,255,0.1);border:1px solid rgba(128,207,255,0.3);color:#80cfff;padding:.9rem;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.8rem">+ Appliquer</button>
-      <div style="font-size:.65rem;color:rgba(0,0,0,0.3);padding:.3rem .2rem">💡 Pour bloquer une nuit entière: faites 2 lignes — ex: 22:00→23:30 pour le jour 1, puis 00:00→03:00 pour le jour suivant</div>
+      <div style="font-size:.65rem;color:rgba(0,0,0,0.3);padding:.3rem .2rem">💡 Vous pouvez appliquer la même plage de blocage sur plusieurs jours. Exemple: du 21 au 25, bloquer 10:00 pour Younes.</div>
       <div id="ch-list" style="display:flex;flex-direction:column;gap:.5rem"></div>
     </div>
 
@@ -1343,7 +1344,6 @@ const ALL_SLOTS = [
   '19:30','20:15','21:00','21:45','22:30',
 ];
 const SLOT_BLOCK_MINS = 45;
-function isOnGrid(hhmm) { const [h,m]=hhmm.split(':').map(Number); return (h*60+m)%45===0; }
 
 // ── STATE ──
 let state = {
@@ -1689,16 +1689,17 @@ async function selectDate(dateStr) {
   const extra = (state.customHours || []).filter(h => h.type === 'extra');
   const extraSlots = [];
   extra.forEach(h => {
-    const [sh, sm] = h.time_start.slice(0,5).split(':').map(Number);
+    let [sh, sm] = h.time_start.slice(0,5).split(':').map(Number);
     const [eh, em] = h.time_end.slice(0,5).split(':').map(Number);
-    let totalMins = Math.ceil((sh * 60 + sm) / 45) * 45;
-    const endMins = eh * 60 + em;
-    while (totalMins < endMins) {
-      extraSlots.push(`${String(Math.floor(totalMins/60)%24).padStart(2,'0')}:${String(totalMins%60).padStart(2,'0')}`);
-      totalMins += 45;
+    if (sm < 15) sm = 0;
+    else if (sm < 45) sm = 30;
+    else { sh++; sm = 0; }
+    while (sh * 60 + sm < eh * 60 + em) {
+      extraSlots.push(`${String(sh % 24).padStart(2,'0')}:${String(sm).padStart(2,'0')}`);
+      sm += 30; if (sm >= 60) { sh++; sm -= 60; }
     }
   });
-  const slotList = [...new Set([...(isFri ? [...ALL_SLOTS, '14:15'] : ALL_SLOTS), ...extraSlots])].filter(isOnGrid).sort();
+  const slotList = [...new Set([...(isFri ? [...ALL_SLOTS, '14:15'] : ALL_SLOTS), ...extraSlots])].sort();
   state.bookedSlots = buildBookedSlotsFromReservations(state.dayReservations, slotList);
   renderSlots();
 }
@@ -1720,16 +1721,17 @@ async function loadAndRenderSlots() {
   const extra = (state.customHours || []).filter(h => h.type === 'extra');
   const extraSlots = [];
   extra.forEach(h => {
-    const [sh, sm] = h.time_start.slice(0,5).split(':').map(Number);
+    let [sh, sm] = h.time_start.slice(0,5).split(':').map(Number);
     const [eh, em] = h.time_end.slice(0,5).split(':').map(Number);
-    let totalMins = Math.ceil((sh * 60 + sm) / 45) * 45;
-    const endMins = eh * 60 + em;
-    while (totalMins < endMins) {
-      extraSlots.push(`${String(Math.floor(totalMins/60)%24).padStart(2,'0')}:${String(totalMins%60).padStart(2,'0')}`);
-      totalMins += 45;
+    if (sm < 15) sm = 0;
+    else if (sm < 45) sm = 30;
+    else { sh++; sm = 0; }
+    while (sh * 60 + sm < eh * 60 + em) {
+      extraSlots.push(`${String(sh % 24).padStart(2,'0')}:${String(sm).padStart(2,'0')}`);
+      sm += 30; if (sm >= 60) { sh++; sm -= 60; }
     }
   });
-  const slotList = [...new Set([...(isFri ? [...ALL_SLOTS, '14:15'] : ALL_SLOTS), ...extraSlots])].filter(isOnGrid).sort();
+  const slotList = [...new Set([...(isFri ? [...ALL_SLOTS, '14:15'] : ALL_SLOTS), ...extraSlots])].sort();
   state.bookedSlots = buildBookedSlotsFromReservations(state.dayReservations || [], slotList);
   renderSlots();
 }
@@ -1750,18 +1752,21 @@ function renderSlots() {
   // Generate extra slots
   const extraSlots = [];
   extra.forEach(h => {
-    const [sh, sm] = h.time_start.slice(0,5).split(':').map(Number);
+    let [sh, sm] = h.time_start.slice(0,5).split(':').map(Number);
     const [eh, em] = h.time_end.slice(0,5).split(':').map(Number);
-    let totalMins = Math.ceil((sh * 60 + sm) / 45) * 45;
-    const endMins = eh * 60 + em;
-    while (totalMins < endMins) {
-      extraSlots.push(`${String(Math.floor(totalMins/60)%24).padStart(2,'0')}:${String(totalMins%60).padStart(2,'0')}`);
-      totalMins += 45;
+    // Round start to nearest 30min
+    if (sm < 15) sm = 0;
+    else if (sm < 45) sm = 30;
+    else { sh++; sm = 0; }
+    while (sh * 60 + sm < eh * 60 + em) {
+      const slot = `${String(sh % 24).padStart(2,'0')}:${String(sm).padStart(2,'0')}`;
+      extraSlots.push(slot);
+      sm += 30; if (sm >= 60) { sh++; sm -= 60; }
     }
   });
 
   const baseSlots = isFri ? [...ALL_SLOTS, '14:15'] : ALL_SLOTS;
-  const allSlots = [...new Set([...baseSlots, ...extraSlots])].filter(isOnGrid).sort();
+  const allSlots = [...new Set([...baseSlots, ...extraSlots])].sort();
 
   const validSlots = allSlots.filter(s => {
     const h = parseInt(s.split(':')[0]);
@@ -2360,13 +2365,16 @@ function buildTVGridSection(all, opts) {
   // Generate extra slots from custom_hours
   const extraSlots = [];
   extraHours.forEach(h => {
-    const [sh, sm] = h.time_start.slice(0,5).split(':').map(Number);
+    let [sh, sm] = h.time_start.slice(0,5).split(':').map(Number);
     const [eh, em] = h.time_end.slice(0,5).split(':').map(Number);
-    let totalMins = Math.ceil((sh * 60 + sm) / 45) * 45;
-    const endMins = eh * 60 + em;
-    while (totalMins < endMins) {
-      extraSlots.push(`${String(Math.floor(totalMins/60)%24).padStart(2,'0')}:${String(totalMins%60).padStart(2,'0')}`);
-      totalMins += 45;
+    // Round start to nearest 30min
+    if (sm < 15) sm = 0;
+    else if (sm < 45) sm = 30;
+    else { sh++; sm = 0; }
+    while (sh * 60 + sm < eh * 60 + em) {
+      const slot = `${String(sh % 24).padStart(2,'0')}:${String(sm).padStart(2,'0')}`;
+      extraSlots.push(slot);
+      sm += 30; if (sm >= 60) { sh++; sm -= 60; }
     }
   });
 
@@ -3123,11 +3131,13 @@ async function deleteCustomHour(id) {
 window.deleteCustomHour = deleteCustomHour;
 
 document.getElementById('btn-add-ch').addEventListener('click', async () => {
-  const date = document.getElementById('ch-date').value;
+  const dateStart = document.getElementById('ch-date-start').value;
+  const dateEnd = document.getElementById('ch-date-end').value || dateStart;
   const type = document.getElementById('ch-type').value;
   const startRaw = document.getElementById('ch-start').value;
   const endRaw = document.getElementById('ch-end').value;
-  if (!date || !startRaw || !endRaw) { showToast('Remplissez tous les champs ⚠️', 'error'); return; }
+  if (!dateStart || !startRaw || !endRaw) { showToast('Remplissez tous les champs ⚠️', 'error'); return; }
+  if (dateEnd < dateStart) { showToast('La date de fin doit être après la date de début ⚠️', 'error'); return; }
 
   function toTime24(val) {
     if (!val) return null;
@@ -3143,23 +3153,32 @@ document.getElementById('btn-add-ch').addEventListener('click', async () => {
   const end = toTime24(endRaw);
   const chBarber = document.getElementById('ch-barber').value || null;
 
-  if (start >= end) {
-    const nextDay = new Date(date);
-    nextDay.setDate(nextDay.getDate() + 1);
-    const nextDayStr = (() => { const y=nextDay.getFullYear(),m=String(nextDay.getMonth()+1).padStart(2,'0'),d=String(nextDay.getDate()).padStart(2,'0'); return `${y}-${m}-${d}`; })();
-    const [r1, r2] = await Promise.all([
-      db.from('custom_hours').insert({ date, type, time_start: start, time_end: '23:59:00', barber: chBarber }),
-      db.from('custom_hours').insert({ date: nextDayStr, type, time_start: '00:00:00', time_end: end, barber: chBarber })
-    ]);
-    if (r1.error || r2.error) { showToast('Erreur!', 'error'); return; }
-    showToast('Horaire overnight appliqué ✓ (2 jours)', 'success');
-  } else {
-    const { error } = await db.from('custom_hours').insert({ date, type, time_start: start, time_end: end, barber: chBarber });
-    if (error) { showToast('Erreur: ' + error.message, 'error'); return; }
-    showToast('Horaire appliqué ✓', 'success');
+  const dates = [];
+  const begin = new Date(dateStart);
+  const finish = new Date(dateEnd);
+  for (let d = new Date(begin); d <= finish; d.setDate(d.getDate() + 1)) {
+    dates.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`);
   }
 
-  document.getElementById('ch-date').value = '';
+  const insertPromises = [];
+  for (const date of dates) {
+    if (start >= end) {
+      const nextDay = new Date(date);
+      nextDay.setDate(nextDay.getDate() + 1);
+      const nextDayStr = `${nextDay.getFullYear()}-${String(nextDay.getMonth()+1).padStart(2,'0')}-${String(nextDay.getDate()).padStart(2,'0')}`;
+      insertPromises.push(db.from('custom_hours').insert({ date, type, time_start: start, time_end: '23:59:00', barber: chBarber }));
+      insertPromises.push(db.from('custom_hours').insert({ date: nextDayStr, type, time_start: '00:00:00', time_end: end, barber: chBarber }));
+    } else {
+      insertPromises.push(db.from('custom_hours').insert({ date, type, time_start: start, time_end: end, barber: chBarber }));
+    }
+  }
+
+  const results = await Promise.all(insertPromises);
+  if (results.some(r => r.error)) { showToast('Erreur lors de l’application des horaires', 'error'); return; }
+  showToast('Plage d’horaires appliquée ✓', 'success');
+
+  document.getElementById('ch-date-start').value = '';
+  document.getElementById('ch-date-end').value = '';
   document.getElementById('ch-start').value = '';
   document.getElementById('ch-end').value = '';
   loadCustomHours();
