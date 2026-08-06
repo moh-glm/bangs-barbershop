@@ -1274,8 +1274,11 @@ async function selectDate(dateStr) {
 }
 
 async function loadAndRenderSlots() {
-  // Load custom hours for selected date
-  const { data: chData } = await db.from('custom_hours').select('*').eq('date', state.selectedDate);
+  // Load custom hours for selected date, filtered by barber if applicable
+  const barberName = state.selectedBarber?.name || '';
+  const { data: chData } = await db.from('custom_hours').select('*')
+    .eq('date', state.selectedDate)
+    .or(`barber.is.null,barber.eq.${barberName}`);
   state.customHours = chData || [];
   renderSlots();
 }
@@ -1312,9 +1315,10 @@ function renderSlots() {
   const validSlots = allSlots.filter(s => {
     const h = parseInt(s.split(':')[0]);
     const isNight = h >= 21 || h < 4; // 21:00 → 03:30
+    const isYounes = state.selectedBarber?.name === 'Younes';
     if (isFri && h < 15 && !extraSlots.includes(s)) return false;
     if (!isFri && h < 10 && !extraSlots.includes(s)) return false;
-    if (isNight && !extraSlots.includes(s)) return false;
+    if (isNight && !extraSlots.includes(s) && isYounes) return false;
     if (isToday && s <= currentHHMM) return false;
     const isBlocked = blocked.some(b => {
       const slotMins = parseInt(s.slice(0,2)) * 60 + parseInt(s.slice(3,5));
