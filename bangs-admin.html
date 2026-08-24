@@ -510,9 +510,15 @@ body {
       Tél. <a href="tel:+213551258141" style="color:inherit">0551&nbsp;258&nbsp;141</a>
       · <a href="https://www.instagram.com/barber_bangs_dz" target="_blank" rel="noopener noreferrer" style="color:inherit">@barber_bangs_dz</a>
     </p>
-    <button class="btn-primary" id="btn-hero">
-      ✂ Réserver maintenant
-    </button>
+
+    <!-- ADRESSE -->
+    <a href="https://maps.app.goo.gl/JEtZ6weUBzZep1VP6" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:.6rem;padding:.8rem 1.5rem;background:#ffffff;border:1px solid rgba(0,0,0,0.1);border-radius:4px;margin:.8rem 0;text-decoration:none;color:#111111;transition:all .2s">
+      <svg viewBox="0 0 24 24" width="20" height="20" style="flex-shrink:0"><path fill="#4285F4" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle fill="white" cx="12" cy="9" r="2.5"/></svg>
+      <div style="text-align:left">
+        <div style="font-size:.65rem;letter-spacing:.1em;color:rgba(0,0,0,0.5);text-transform:uppercase">Adresse</div>
+        <div style="font-size:.9rem;font-weight:600;color:#111111">Cité Deriche, Boumerdès 35000</div>
+      </div>
+    </a>
 
     <!-- LIVE QUEUE -->
     <div id="live-queue" style="width:100%;padding:0 1rem;margin-top:.8rem;box-sizing:border-box">
@@ -522,6 +528,10 @@ body {
         <div id="queue-content" style="padding:.5rem"></div>
       </div>
     </div>
+
+    <button class="btn-primary" id="btn-hero">
+      ✂ Réserver maintenant
+    </button>
     <div class="hero-info">
       <div class="hero-info-item">
         <div class="val">10h</div>
@@ -552,7 +562,7 @@ body {
       </a>
       <a href="https://maps.app.goo.gl/JEtZ6weUBzZep1VP6" target="_blank" rel="noopener noreferrer" class="contact-card">
         <div class="contact-icon" style="background:white;border:none"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="#4285F4" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle fill="white" cx="12" cy="9" r="2.5"/></svg></div>
-        <div><div class="contact-lbl">Google Maps</div><div class="contact-val">Notre adresse</div></div>
+        <div><div class="contact-lbl">Adresse</div><div class="contact-val">Cité Deriche, Boumerdès 35000</div></div>
       </a>
     </div>
   </div>
@@ -737,35 +747,6 @@ body {
       <div id="conges-list" style="display:flex;flex-direction:column;gap:.5rem"></div>
     </div>
 
-    <!-- Horaires Custom -->
-    <div style="padding:.8rem 1.5rem;font-size:.6rem;letter-spacing:.3em;color:#80cfff;text-transform:uppercase;margin-top:.5rem">⏰ Horaires Custom | أوقات مخصصة</div>
-    <div style="padding:0 1.5rem 1rem;display:flex;flex-direction:column;gap:.7rem">
-      <div style="display:grid;grid-template-columns:1fr 1fr 0.95fr;gap:.7rem">
-        <input class="form-input" id="ch-date-start" type="date" style="font-size:.8rem">
-        <input class="form-input" id="ch-date-end" type="date" style="font-size:.8rem">
-        <select class="form-input" id="ch-type" style="font-size:.8rem;cursor:pointer">
-          <option value="block">🔴 Bloquer heures</option>
-          <option value="extra">🟢 Ajouter heures</option>
-        </select>
-      </div>
-      <select class="form-input" id="ch-barber" style="font-size:.8rem">
-        <option value="">Tous les coiffeurs</option>
-      </select>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.7rem">
-        <div>
-          <label style="font-size:.65rem;color:rgba(0,0,0,0.4);display:block;margin-bottom:.3rem">De</label>
-          <input class="form-input" id="ch-start" type="time" style="font-size:.8rem">
-        </div>
-        <div>
-          <label style="font-size:.65rem;color:rgba(0,0,0,0.4);display:block;margin-bottom:.3rem">À</label>
-          <input class="form-input" id="ch-end" type="time" style="font-size:.8rem">
-        </div>
-      </div>
-      <button id="btn-add-ch" style="background:rgba(128,207,255,0.1);border:1px solid rgba(128,207,255,0.3);color:#80cfff;padding:.9rem;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.8rem">+ Appliquer</button>
-      <div style="font-size:.65rem;color:rgba(0,0,0,0.3);padding:.3rem .2rem">💡 Vous pouvez appliquer la même plage de blocage sur plusieurs jours. Exemple: du 21 au 25, bloquer 10:00 pour Younes.</div>
-      <div id="ch-list" style="display:flex;flex-direction:column;gap:.5rem"></div>
-    </div>
-
     <div style="padding:.8rem 1.5rem;font-size:.6rem;letter-spacing:.3em;color:#111111;text-transform:uppercase;margin-top:.5rem">Réservations | الحجوزات</div>
 
     <!-- Walk-in button -->
@@ -891,6 +872,35 @@ body {
       <input class="form-input" id="credit-note" type="text" placeholder="Note (ex: slef 17/03)" style="font-size:.8rem">
       <button id="btn-add-credit" style="background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);color:#34d399;padding:.9rem;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.8rem;font-weight:600">+ Ajouter crédit</button>
       <div id="credits-list" style="display:flex;flex-direction:column;gap:.5rem"></div>
+    </div>
+
+    <!-- Horaires Custom -->
+    <div style="padding:.8rem 1.5rem;font-size:.6rem;letter-spacing:.3em;color:#80cfff;text-transform:uppercase;margin-top:.5rem">⏰ Horaires Custom | أوقات مخصصة</div>
+    <div style="padding:0 1.5rem 1rem;display:flex;flex-direction:column;gap:.7rem">
+      <div style="display:grid;grid-template-columns:1fr 1fr 0.95fr;gap:.7rem">
+        <input class="form-input" id="ch-date-start" type="date" style="font-size:.8rem">
+        <input class="form-input" id="ch-date-end" type="date" style="font-size:.8rem">
+        <select class="form-input" id="ch-type" style="font-size:.8rem;cursor:pointer">
+          <option value="block">🔴 Bloquer heures</option>
+          <option value="extra">🟢 Ajouter heures</option>
+        </select>
+      </div>
+      <select class="form-input" id="ch-barber" style="font-size:.8rem">
+        <option value="">Tous les coiffeurs</option>
+      </select>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.7rem">
+        <div>
+          <label style="font-size:.65rem;color:rgba(0,0,0,0.4);display:block;margin-bottom:.3rem">De</label>
+          <input class="form-input" id="ch-start" type="time" style="font-size:.8rem">
+        </div>
+        <div>
+          <label style="font-size:.65rem;color:rgba(0,0,0,0.4);display:block;margin-bottom:.3rem">À</label>
+          <input class="form-input" id="ch-end" type="time" style="font-size:.8rem">
+        </div>
+      </div>
+      <button id="btn-add-ch" style="background:rgba(128,207,255,0.1);border:1px solid rgba(128,207,255,0.3);color:#80cfff;padding:.9rem;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.8rem">+ Appliquer</button>
+      <div style="font-size:.65rem;color:rgba(0,0,0,0.3);padding:.3rem .2rem">💡 Vous pouvez appliquer la même plage de blocage sur plusieurs jours. Exemple: du 21 au 25, bloquer 10:00 pour Younes.</div>
+      <div id="ch-list" style="display:flex;flex-direction:column;gap:.5rem"></div>
     </div>
   </div>
 </div>
