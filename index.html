@@ -573,30 +573,44 @@ body {
 .services-list { display:block; margin-top:.2rem; max-width:100%; }
 .svc-menu { max-width:100%; }
 
-/* Category tabs */
+/* Category tabs — premium segmented nav (horizontal swipe on mobile, natural wrap on desktop) */
 .svc-tabs {
-  display:flex; gap:1.35rem; overflow-x:auto; padding:.4rem .05rem .2rem;
-  margin-bottom:1.3rem; border-bottom:1.5px solid rgba(0,0,0,0.08);
+  display:flex; align-items:center; gap:.5rem;
+  overflow-x:auto; overflow-y:hidden; margin-bottom:1.25rem;
+  padding:.35rem .05rem .5rem; border-bottom:1px solid rgba(0,0,0,0.07);
   scrollbar-width:none; -ms-overflow-style:none; -webkit-overflow-scrolling:touch;
+  scroll-snap-type:x proximity;
   position:sticky; top:0; background:#ffffff; z-index:5;
 }
-.svc-tabs::-webkit-scrollbar { display:none; }
+.svc-tabs::-webkit-scrollbar { display:none; height:0; }
 .svc-tab {
-  flex-shrink:0; background:none; border:none; padding:.3rem .05rem .7rem; cursor:pointer;
-  font-family:'DM Sans',sans-serif; font-size:.72rem; font-weight:600; letter-spacing:.18em;
-  text-transform:uppercase; color:rgba(0,0,0,0.42); position:relative; white-space:nowrap;
-  -webkit-tap-highlight-color:transparent; transition:color .28s ease;
+  flex:0 0 auto; scroll-snap-align:start;
+  display:inline-flex; align-items:center; gap:.4rem;
+  padding:.52rem .95rem; border:1px solid rgba(0,0,0,0.08);
+  background:#f5f5f5; border-radius:999px; cursor:pointer;
+  font-family:'DM Sans',sans-serif; font-size:.64rem; font-weight:700;
+  letter-spacing:.07em; text-transform:uppercase; color:rgba(0,0,0,0.58);
+  white-space:nowrap; -webkit-tap-highlight-color:transparent;
+  transition:background .2s ease,color .2s ease,border-color .2s ease,transform .12s ease;
 }
-.svc-tab::after {
-  content:''; position:absolute; left:0; right:0; bottom:-1.5px; height:2.5px; border-radius:2px;
-  background:#111111; transform:scaleX(0); transform-origin:left;
-  transition:transform .34s cubic-bezier(.4,0,.2,1);
+.svc-tab:hover { color:#111111; border-color:rgba(0,0,0,0.16); }
+.svc-tab:active { transform:scale(.95); }
+.svc-tab.on { background:#111111; color:#fff; border-color:#111111; }
+.svc-tab-count {
+  display:inline-flex; align-items:center; justify-content:center;
+  min-width:1.15em; height:1.15em; padding:0 .3em; border-radius:999px;
+  font-size:.55rem; font-weight:700; line-height:1;
+  background:rgba(0,0,0,0.09); color:inherit;
 }
-.svc-tab:hover { color:#111111; }
-.svc-tab.on { color:#111111; }
-.svc-tab.on::after { transform:scaleX(1); }
-.svc-tab-count { font-size:.54rem; color:rgba(0,0,0,0.32); margin-left:.4rem; font-weight:500; }
-.svc-tab.on .svc-tab-count { color:#111111; }
+.svc-tab.on .svc-tab-count { background:rgba(255,255,255,0.22); color:#fff; }
+/* Desktop: let the pills sit naturally (wrap if needed), no forced horizontal scroll */
+@media (min-width:720px){
+  .svc-tabs{
+    flex-wrap:wrap; overflow:visible; gap:.55rem;
+    padding:.1rem 0 .6rem; margin-bottom:1.4rem;
+    position:static; background:transparent;
+  }
+}
 
 /* Grid */
 .svc-grid { display:grid; grid-template-columns:1fr; gap:1rem; max-width:100%; }
@@ -1742,9 +1756,6 @@ img { max-width:100%; }
 .hp-sec-title{ font-family:'Playfair Display',serif; font-size:1.15rem; font-weight:600; color:#111111; letter-spacing:-.01em; line-height:1.15; }
 .hp-sec-live{ display:inline-flex; align-items:center; gap:.4rem; padding:.3rem .65rem; background:rgba(0,0,0,.04); border:1px solid rgba(0,0,0,.06); border-radius:999px; font-size:.44rem; letter-spacing:.18em; text-transform:uppercase; color:#111111; font-weight:700; }
 .hp-pulse-dot{ width:6px; height:6px; border-radius:50%; background:#111111; animation:hp-pulse 1.6s ease-in-out infinite; }
-.hp-book-mini{ display:inline-flex; align-items:center; gap:.35rem; padding:.5rem .85rem; background:#fff; border:1.5px solid #111111; border-radius:999px; color:#111111; font-family:'DM Sans',sans-serif; font-size:.52rem; font-weight:700; letter-spacing:.18em; text-transform:uppercase; cursor:pointer; transition:all .18s; }
-.hp-book-mini:hover{ background:#111111; color:#fff; }
-.hp-book-mini:active{ transform:scale(.97); }
 
 /* ── NAV REFINE (premium) ── */
 .bottom-nav{ min-height:58px; padding:.3rem 0 calc(.45rem + env(safe-area-inset-bottom)); }
@@ -1763,25 +1774,6 @@ img { max-width:100%; }
 .hp-address-txt .hp-overline{ margin:0; }
 .hp-address-txt b{ font-size:.82rem; font-weight:600; }
 .hp-go{ font-size:.55rem; letter-spacing:.12em; text-transform:uppercase; color:rgba(0,0,0,.35); font-weight:700; white-space:nowrap; }
-
-/* Barbers list */
-.hp-barbers{ display:grid; grid-template-columns:1fr; gap:.9rem; }
-@media(min-width:480px){ .hp-barbers{ grid-template-columns:1fr 1fr; } }
-@media(min-width:768px){ .hp-barbers{ grid-template-columns:repeat(3,1fr); } }
-@media(min-width:1024px){ .hp-barbers{ grid-template-columns:repeat(4,1fr); } }
-.hp-barber{
-  display:flex; flex-direction:column; align-items:center; text-align:center;
-  background:#fff; border:1.5px solid rgba(0,0,0,.06); border-radius:14px;
-  padding:1.2rem 1rem 1.3rem; text-decoration:none; color:#111111;
-  transition:transform .22s cubic-bezier(.4,0,.2,1),border-color .22s,box-shadow .22s;
-}
-.hp-barber:hover{ transform:translateY(-4px); border-color:rgba(0,0,0,.15); box-shadow:0 12px 28px rgba(0,0,0,.08); }
-.hp-barber:active{ transform:translateY(-1px) scale(.99); }
-.hp-barber-avatar{ width:72px; height:72px; border-radius:50%; object-fit:cover; margin-bottom:.7rem; border:2px solid rgba(0,0,0,.06); background:#eee; transition:transform .3s cubic-bezier(.4,0,.2,1),border-color .22s; }
-.hp-barber:hover .hp-barber-avatar{ transform:scale(1.05); border-color:rgba(0,0,0,.12); }
-.hp-barber-name{ font-family:'Playfair Display',serif; font-size:.95rem; font-weight:600; color:#111111; letter-spacing:-.01em; margin-bottom:.15rem; }
-.hp-barber-tag{ font-size:.52rem; letter-spacing:.16em; text-transform:uppercase; color:rgba(0,0,0,.4); font-weight:600; margin-bottom:.15rem; }
-.hp-barber-spec{ font-size:.65rem; color:rgba(0,0,0,.5); line-height:1.4; }
 
 /* Products grid on home */
 .home-products{ display:grid; grid-template-columns:1fr 1fr; gap:.85rem; }
@@ -1905,18 +1897,6 @@ html{ scroll-behavior:smooth; }
           <div id="queue-content" class="queue-content"></div>
         </div>
       </div>
-    </section>
-
-    <!-- BARBERS -->
-    <section class="hp-sec hp-barbers-sec rv">
-      <div class="hp-sec-head">
-        <div>
-          <span class="hp-overline">L'équipe</span>
-          <h3 class="hp-sec-title">Nos coiffeurs</h3>
-        </div>
-        <button class="hp-book-mini" onclick="showPage('booking')">Réserver <span aria-hidden="true">→</span></button>
-      </div>
-      <div class="hp-barbers" id="hp-barbers"></div>
     </section>
 
     <!-- ADDRESS -->
@@ -2621,25 +2601,7 @@ function showPage(p) {
   if (p === 'boutique') loadProducts();
   if (p === 'booking' && state.step === 1) { renderServices(); loadBlockedDates(); }
   if (p === 'admin' && adminAuth) { loadConges(); loadCustomHours(); loadAdminProducts(); loadAdminOrders(); loadBlacklist(); }
-  if (p === 'home') { loadProducts(); renderHomeBarbers(); window.scrollTo(0,0); setupHomeReveals(); }
-}
-
-// Render the "Nos coiffeurs" cards on the homepage from global BARBERS data.
-function renderHomeBarbers(){
-  const c = document.getElementById('hp-barbers');
-  if (!c) return;
-  const arr = (Array.isArray(BARBERS) && BARBERS.length) ? BARBERS : [];
-  c.innerHTML = arr.map(b => {
-    const photo = b.photo
-      ? `<img class="hp-barber-avatar" src="${b.photo}" alt="${escHtml(b.name)}" loading="lazy">`
-      : `<div class="hp-barber-avatar hp-barber-avatar-null"><span>${escHtml(b.emoji || '💈')}</span></div>`;
-    return `<a class="hp-barber" href="javascript:void(0)" onclick="showPage('booking')">
-        ${photo}
-        <div class="hp-barber-tag">Coiffeur</div>
-        <div class="hp-barber-name">${escHtml(b.name)}</div>
-        ${b.speciality ? `<div class="hp-barber-spec">${escHtml(b.speciality)}</div>` : ''}
-      </a>`;
-  }).join('');
+  if (p === 'home') { loadProducts(); window.scrollTo(0,0); setupHomeReveals(); }
 }
 
 // Lightweight scroll reveal for homepage sections.
@@ -5049,7 +5011,7 @@ window.addEventListener('load', async () => {
   if (IS_ADMIN_APP) bootAdminOnlyApp();
   // Load barbers & services + live queue + admin pass in parallel
   await Promise.all([refreshDynamicData(), loadAdminPass()]).catch(()=>{});
-  if (!IS_ADMIN_APP) { loadLiveQueue(); renderHomeBarbers(); } // load queue + team right away
+  if (!IS_ADMIN_APP) { loadLiveQueue(); } // load live queue right away
   renderServices();
   setupHomeReveals();
   // Populate dynamic admin selects (deferred to ensure function is defined)
