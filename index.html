@@ -573,43 +573,39 @@ body {
 .services-list { display:block; margin-top:.2rem; max-width:100%; }
 .svc-menu { max-width:100%; }
 
-/* Category tabs — premium segmented nav (horizontal swipe on mobile, natural wrap on desktop) */
+/* Category tabs — all 4 always visible (2×2 grid on mobile, clean row on desktop) */
 .svc-tabs {
-  display:flex; align-items:center; gap:.5rem;
-  overflow-x:auto; overflow-y:hidden; margin-bottom:1.25rem;
-  padding:.35rem .05rem .5rem; border-bottom:1px solid rgba(0,0,0,0.07);
-  scrollbar-width:none; -ms-overflow-style:none; -webkit-overflow-scrolling:touch;
-  scroll-snap-type:x proximity;
-  position:sticky; top:0; background:#ffffff; z-index:5;
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem;
+  margin-bottom:1.2rem; padding:0 0 .55rem;
+  border-bottom:1px solid rgba(0,0,0,0.07);
 }
-.svc-tabs::-webkit-scrollbar { display:none; height:0; }
 .svc-tab {
-  flex:0 0 auto; scroll-snap-align:start;
-  display:inline-flex; align-items:center; gap:.4rem;
-  padding:.52rem .95rem; border:1px solid rgba(0,0,0,0.08);
-  background:#f5f5f5; border-radius:999px; cursor:pointer;
-  font-family:'DM Sans',sans-serif; font-size:.64rem; font-weight:700;
-  letter-spacing:.07em; text-transform:uppercase; color:rgba(0,0,0,0.58);
-  white-space:nowrap; -webkit-tap-highlight-color:transparent;
+  display:flex; align-items:center; justify-content:center; gap:.4rem;
+  min-width:0; padding:.62rem .5rem;
+  border:1px solid rgba(0,0,0,0.08); background:#f5f5f5; border-radius:11px;
+  cursor:pointer; -webkit-tap-highlight-color:transparent;
+  font-family:'DM Sans',sans-serif; font-size:.61rem; font-weight:700;
+  letter-spacing:.045em; text-transform:uppercase; color:rgba(0,0,0,0.58);
+  white-space:nowrap;
   transition:background .2s ease,color .2s ease,border-color .2s ease,transform .12s ease;
 }
 .svc-tab:hover { color:#111111; border-color:rgba(0,0,0,0.16); }
-.svc-tab:active { transform:scale(.95); }
+.svc-tab:active { transform:scale(.96); }
 .svc-tab.on { background:#111111; color:#fff; border-color:#111111; }
 .svc-tab-count {
-  display:inline-flex; align-items:center; justify-content:center;
-  min-width:1.15em; height:1.15em; padding:0 .3em; border-radius:999px;
-  font-size:.55rem; font-weight:700; line-height:1;
+  display:inline-flex; align-items:center; justify-content:center; flex:none;
+  min-width:1.2em; height:1.2em; padding:0 .32em; border-radius:999px;
+  font-size:.54rem; font-weight:700; line-height:1;
   background:rgba(0,0,0,0.09); color:inherit;
 }
-.svc-tab.on .svc-tab-count { background:rgba(255,255,255,0.22); color:#fff; }
-/* Desktop: let the pills sit naturally (wrap if needed), no forced horizontal scroll */
+.svc-tab.on .svc-tab-count { background:rgba(255,255,255,0.24); color:#fff; }
+/* Desktop: clean single horizontal row of pills (no wrap/scroll needed) */
 @media (min-width:720px){
   .svc-tabs{
-    flex-wrap:wrap; overflow:visible; gap:.55rem;
-    padding:.1rem 0 .6rem; margin-bottom:1.4rem;
-    position:static; background:transparent;
+    display:flex; flex-wrap:wrap; justify-content:flex-start;
+    gap:.55rem; padding:.1rem 0 .6rem; margin-bottom:1.4rem;
   }
+  .svc-tab{ flex:0 0 auto; padding:.55rem 1rem; border-radius:999px; font-size:.64rem; }
 }
 
 /* Grid */
