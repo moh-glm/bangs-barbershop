@@ -1605,15 +1605,26 @@ function selectService(id) {
 
 function renderBarbers() {
   const list = document.getElementById('barbers-list');
-  list.innerHTML = BARBERS.map(b => `
-    <div class="barber-card ${state.selectedBarber?.id === b.id ? 'selected':''}" onclick="selectBarber(${b.id})">
-      ${b.photo 
+  // Check if currently viewing a Friday when re-rendering barbers
+  const viewingFriday = state.selectedDate && new Date(state.selectedDate).getDay() === 5;
+
+  list.innerHTML = BARBERS.map(b => {
+    // Younes is unavailable on Fridays
+    const isUnavailable = viewingFriday && b.name === 'Younes';
+    const isSelected = state.selectedBarber?.id === b.id;
+
+    return `
+    <div class="barber-card ${isSelected ? 'selected':''} ${isUnavailable ? 'disabled':''}"
+         onclick="${isUnavailable ? '' : `selectBarber(${b.id})`}"
+         style="${isUnavailable ? 'opacity:0.4;cursor:not-allowed;' : ''}">
+      ${b.photo
         ? `<div class="barber-avatar" style="padding:0;overflow:hidden"><img src="${b.photo}" style="width:100%;height:100%;object-fit:cover;border-radius:50%"></div>`
         : `<div class="barber-avatar">${b.emoji}</div>`}
-      <div class="barber-name">${b.name}</div>
+      <div class="barber-name">${b.name}${isUnavailable ? ' <span style="font-size:.5rem;color:#ff6b6b">(Indisponible vendredi)</span>' : ''}</div>
       ${b.speciality ? `<div style="font-size:.6rem;color:rgba(0,0,0,0.4);text-align:center;margin-top:.2rem">${b.speciality}</div>` : ''}
     </div>
-  `).join('');
+  `;
+  }).join('');
 }
 
 function selectBarber(id) {
@@ -1655,9 +1666,16 @@ function renderCalendar() {
     const dateStr = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
     const isSelected = state.selectedDate === dateStr;
     const isBlocked = state.blockedDates.includes(dateStr);
-    const isDisabled = isPast || isBlocked;
-    grid.innerHTML += `<div class="cal-day ${isDisabled?'disabled':''} ${isBlocked?'blocked':''} ${isSelected?'selected':''} ${date.getTime()===today.getTime()?'today':''}"
-      onclick="${isDisabled?'':'selectDate(\''+dateStr+'\')'}">${d}${isBlocked?'<span style="display:block;font-size:.4rem;color:#ff8080">Fermé</span>':''}</div>`;
+
+    // Block Fridays for Younes
+    const isFriday = date.getDay() === 5;
+    const younesBlockedFriday = isFriday && state.selectedBarber?.name === 'Younes';
+
+    const isDisabled = isPast || isBlocked || younesBlockedFriday;
+    const blockLabel = younesBlockedFriday ? 'Younes indispo.' : (isBlocked ? 'Fermé' : '');
+
+    grid.innerHTML += `<div class="cal-day ${isDisabled?'disabled':''} ${(isBlocked || younesBlockedFriday)?'blocked':''} ${isSelected?'selected':''} ${date.getTime()===today.getTime()?'today':''}"
+      onclick="${isDisabled?'':'selectDate(\''+dateStr+'\')'}">${d}${blockLabel?`<span style="display:block;font-size:.4rem;color:#ff8080">${blockLabel}</span>`:''}</div>`;
   }
 }
 
@@ -1677,6 +1695,14 @@ async function selectDate(dateStr) {
   state.selectedDate = dateStr;
   state.selectedTime = null;
   document.getElementById('btn-next-2').disabled = true;
+
+  // Check if Younes is selected and date is Friday
+  const selectedDay = new Date(dateStr).getDay();
+  if (state.selectedBarber?.name === 'Younes' && selectedDay === 5) {
+    alert('⚠️ Younes n\'est pas disponible le vendredi.\n\nVeuillez choisir un autre jour ou un autre coiffeur.');
+    return; // Don't proceed with this date selection
+  }
+
   renderCalendar();
   const slotsWrap = document.getElementById('slots-wrap');
   slotsWrap.style.display = 'block';
@@ -2823,6 +2849,13 @@ document.getElementById('btn-walkin-confirm').addEventListener('click', async ()
 
   if(!name || !barber || !service) {
     showToast('Remplissez tous les champs ⚠️', 'error');
+    return;
+  }
+
+  // Check if Younes is being booked on Friday
+  const todayDate = new Date(today);
+  if (barber === 'Younes' && todayDate.getDay() === 5) {
+    showToast('⚠️ Younes n\'est pas disponible le vendredi', 'error');
     return;
   }
 
