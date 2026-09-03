@@ -2171,6 +2171,206 @@ h1, h2, h3, .svc-title, .hp-sec-title, .cal-month, .queue-ticket,
   .hp-hero { min-height:calc(100vh - 200px); }
 }
 </style>
+
+<style id="lux-motion">
+/* ══════════════════════════════════════════════════════════════
+   LUXURY MOTION SYSTEM  —  pure presentation layer
+   Direction: cinematic · editorial · restrained
+   Zero business-logic changes. GPU-only (transform/opacity).
+   ══════════════════════════════════════════════════════════════ */
+:root{
+  --m-dur-1:120ms;
+  --m-dur-2:200ms;
+  --m-dur-3:320ms;
+  --m-dur-4:520ms;
+  --m-dur-5:860ms;
+  --m-ease-expo:cubic-bezier(.16,1,.3,1);
+  --m-ease-io:cubic-bezier(.65,0,.35,1);
+  --m-ease-spring:cubic-bezier(.34,1.56,.64,1);
+}
+
+/* — Editorial hero: curtain rise for the statement lines (masked) — */
+.hp-mask{ display:block; overflow:hidden; padding-bottom:.08em; margin-bottom:-.08em; }
+.hp-st-line{ display:block; transform:translateY(112%); animation:hpLineReveal .9s var(--m-ease-expo) .5s both; will-change:transform; }
+.hp-st-line.hp-st-alt{ animation-delay:.63s; }
+@keyframes hpLineReveal{ from{ transform:translateY(112%);} to{ transform:translateY(0);} }
+
+/* — Cinematic light sweep across the hero (runs once on load) — */
+.hp-hero::after{
+  content:''; position:absolute; top:-60%; left:-70%; width:46%; height:220%;
+  background:linear-gradient(90deg, transparent, rgba(255,255,255,.055), transparent);
+  transform:translateX(-220%) rotate(14deg); pointer-events:none;
+  animation:heroSweep 1.5s var(--m-ease-io) .7s both;
+}
+@keyframes heroSweep{ to{ transform:translateX(520%) rotate(14deg); } }
+
+/* — Parallax wrapper (hero) — */
+.hp-hero-inner{ transform:translate3d(0,0,0); will-change:transform; }
+
+/* — While the intro splash is live, hold the hero choreography so it
+     reveals AFTER the curtain lifts (first visit only). — */
+html.intro-live .hp-kicker,
+html.intro-live .hp-brand,
+html.intro-live .hp-brand-rule,
+html.intro-live .hp-mask .hp-st-line,
+html.intro-live .hp-lead,
+html.intro-live .hp-cta-row,
+html.intro-live .hp-stats,
+html.intro-live .hp-hero::after{ animation:none !important; }
+html.intro-live .hp-mask .hp-st-line{ transform:translateY(112%); }
+
+/* — Scroll reveal: sections stagger their direct children — */
+.rv{ transition:opacity .75s var(--m-ease-expo), transform .75s var(--m-ease-expo); }
+.rv-stagger > *{
+  opacity:0; transform:translateY(22px);
+  transition:opacity .65s var(--m-ease-expo), transform .65s var(--m-ease-expo);
+}
+.rv-stagger.is-visible > *{ opacity:1; transform:none; }
+.rv-stagger.is-visible > *:nth-child(1){ transition-delay:.04s; }
+.rv-stagger.is-visible > *:nth-child(2){ transition-delay:.13s; }
+.rv-stagger.is-visible > *:nth-child(3){ transition-delay:.22s; }
+.rv-stagger.is-visible > *:nth-child(n+4){ transition-delay:.3s; }
+
+/* — Buttons: fluid micro-interactions — */
+.btn-next, .btn-primary, .hp-cta, .lux-review-link{
+  transition:transform .25s var(--m-ease-io), box-shadow .35s var(--m-ease-io), background .25s var(--m-ease-io), color .2s, border-color .25s var(--m-ease-io);
+}
+.btn-next:not(:disabled):active, .btn-primary:active, .hp-cta:active, .lux-review-link:active{ transform:translateY(0) scale(.985); }
+.btn-back{ transition:transform .22s var(--m-ease-io), background .2s, border-color .2s, color .2s; }
+
+/* — Service cards: bottom gold hairline grows on hover/selected — */
+.svc-card::after{
+  content:''; position:absolute; left:0; right:0; bottom:0; height:2px; z-index:6;
+  background:linear-gradient(90deg, var(--gold), var(--gold-light) 55%, transparent 130%);
+  transform:scaleX(0); transform-origin:left;
+  transition:transform .55s var(--m-ease-expo);
+  pointer-events:none;
+}
+.svc-card:hover::after, .svc-card.is-sel::after{ transform:scaleX(1); }
+.svc-card .svc-media-img, .svc-card .svc-ph-img{ transition:transform .9s var(--m-ease-io); }
+.svc-card.is-sel{ transition:transform .45s var(--m-ease-spring), box-shadow .45s var(--m-ease-io), border-color .3s var(--m-ease-io); }
+.svc-check{ transition:transform .4s var(--m-ease-spring), opacity .2s ease; }
+
+/* — Service category tabs — */
+.svc-tab{ transition:background .25s var(--m-ease-io), color .2s, border-color .25s var(--m-ease-io), transform .16s var(--m-ease-io), box-shadow .3s var(--m-ease-io); }
+.svc-tab.on{ transform:scale(1.03); box-shadow:0 4px 14px rgba(0,0,0,.14); }
+.svc-tab:not(.on):hover{ transform:translateY(-1px); }
+
+/* — Barber cards — */
+.barber-card{
+  transition:transform .34s var(--m-ease-io), box-shadow .34s var(--m-ease-io), border-color .3s var(--m-ease-io), background .25s var(--m-ease-io);
+}
+.barber-card:hover .barber-avatar{ transform:scale(1.06); }
+.barber-card.selected .barber-avatar{
+  transform:scale(1.1);
+  box-shadow:0 0 0 3px #fff, 0 0 0 6px var(--gold), 0 12px 26px rgba(201,169,98,.3);
+}
+
+/* — Calendar days & slots — */
+.cal-day{ transition:transform .22s var(--m-ease-io), border-color .2s, background .2s, color .2s, box-shadow .3s var(--m-ease-io); }
+.cal-day.selected{ animation:calTap .45s var(--m-ease-spring) both; }
+@keyframes calTap{ 0%{ transform:scale(.9);} 60%{ transform:scale(1.14);} 100%{ transform:scale(1.08);} }
+.slot{ transition:transform .18s var(--m-ease-io), box-shadow .28s var(--m-ease-io), border-color .2s, background .2s, color .2s; }
+
+/* — Stepper: step content enters + done circle pops — */
+.step-content.active{ animation:stepEnter .42s var(--m-ease-io) both; }
+@keyframes stepEnter{
+  0%{ opacity:0; transform:translateX(14px); }
+  55%{ opacity:1; }
+  100%{ opacity:1; transform:translateX(0); }
+}
+.step.done .step-circle{ animation:stepDone .5s var(--m-ease-spring); }
+@keyframes stepDone{ 0%{ transform:scale(.7);} 55%{ transform:scale(1.16);} 100%{ transform:scale(1);} }
+
+/* — Summary values: soft champagne flash on change — */
+.summary-val.sum-flash{ animation:sumFlash .6s var(--m-ease-io); }
+@keyframes sumFlash{ 0%{ color:var(--gold); transform:translateY(4px);} 45%{ color:var(--gold-deep);} 100%{ color:#111111; transform:none;} }
+
+/* — Success: gilded ticket cascade — */
+.step-content.active .success-wrap .success-icon{ animation:luxCheckPop .7s var(--m-ease-spring) .02s both; }
+.step-content.active .success-wrap h2,
+.step-content.active .success-wrap > p,
+.step-content.active .success-wrap #success-details,
+.step-content.active .success-wrap .btn-primary,
+.step-content.active .success-wrap .lux-review-link{
+  opacity:0; animation:successRise .6s var(--m-ease-expo) forwards;
+}
+.step-content.active .success-wrap h2{ animation-delay:.2s; }
+.step-content.active .success-wrap > p{ animation-delay:.29s; }
+.step-content.active .success-wrap #success-details{ animation-delay:.4s; }
+.step-content.active .success-wrap .btn-primary{ animation-delay:.56s; }
+.step-content.active .success-wrap .lux-review-link{ animation-delay:.66s; }
+@keyframes successRise{ from{ opacity:0; transform:translateY(16px);} to{ opacity:1; transform:none;} }
+
+/* — Bottom nav: refined active hairline — */
+.nav-item .nav-dot{ display:none; }
+.nav-item{
+  position:relative;
+  transition:color .28s var(--m-ease-io), transform .15s var(--m-ease-io), background .28s var(--m-ease-io);
+}
+.nav-item::after{
+  content:''; position:absolute; bottom:0; left:24%; right:24%; height:2px;
+  border-radius:2px 2px 0 0;
+  background:linear-gradient(90deg, rgba(201,169,98,0), var(--gold) 30%, var(--gold-light) 70%, rgba(201,169,98,0));
+  transform:scaleX(0); opacity:0;
+  transition:transform .4s var(--m-ease-spring), opacity .25s;
+}
+.nav-item.active::after{ transform:scaleX(1); opacity:1; }
+.nav-item svg{ transition:transform .34s var(--m-ease-spring), stroke-width .2s; }
+.nav-item:active{ transform:scale(.9); }
+
+/* — Products & live queue — */
+.product-card{ transition:transform .35s var(--m-ease-io), box-shadow .35s var(--m-ease-io), border-color .3s; }
+.queue-card{ transition:transform .3s var(--m-ease-io), box-shadow .3s var(--m-ease-io), border-color .25s, background .3s var(--m-ease-io); }
+.hp-pulse-dot, .queue-header .queue-live-dot{ position:relative; }
+.hp-pulse-dot::after, .queue-header .queue-live-dot::after{
+  content:''; position:absolute; inset:0; border-radius:50%;
+  background:var(--gold);
+  animation:luxRing 1.8s var(--m-ease-io) infinite;
+  pointer-events:none;
+}
+@keyframes luxRing{
+  0%{ transform:scale(1); opacity:.65; }
+  70%{ transform:scale(3); opacity:0; }
+  100%{ transform:scale(1); opacity:0; }
+}
+
+/* — Desktop cursor reticle — */
+@media (pointer:fine){
+  .lux-cursor{
+    position:fixed; top:0; left:0;
+    width:36px; height:36px; margin:-18px 0 0 -18px;
+    border-radius:50%; border:1px solid rgba(201,169,98,.5); background:rgba(201,169,98,.05);
+    opacity:0; pointer-events:none; z-index:9990;
+    transform:translate3d(var(--cx,-100px),var(--cy,-100px),0);
+    transition:opacity .5s ease, border-color .3s ease, background .3s ease, width .3s ease, height .3s ease, margin .3s ease;
+  }
+  .lux-cursor.cursor-hot{
+    width:46px; height:46px; margin:-23px 0 0 -23px;
+    border-color:rgba(201,169,98,.95); background:rgba(201,169,98,.12);
+  }
+}
+
+/* — Reduced motion: collapse all new choreography — */
+@media (prefers-reduced-motion: reduce){
+  .hp-st-line, .hp-st-line.hp-st-alt, .hp-hero::after,
+  .rv-stagger > *, .svc-card::after, .cal-day.selected, .step-content.active,
+  .step.done .step-circle, .summary-val.sum-flash, .nav-item::after, .nav-item svg,
+  .hp-pulse-dot::after, .queue-header .queue-live-dot::after{
+    animation:none !important; transition:none !important;
+  }
+  .hp-statement, .hp-mask{ overflow:visible; }
+  .hp-st-line{ opacity:1 !important; transform:none !important; }
+  .rv-stagger > *,
+  .step-content.active .success-wrap h2,
+  .step-content.active .success-wrap > p,
+  .step-content.active .success-wrap #success-details,
+  .success-wrap .btn-primary, .success-wrap .lux-review-link{
+    opacity:1 !important; transform:none !important;
+  }
+  .lux-cursor{ display:none !important; }
+}
+</style>
 </head>
 <body>
 
@@ -2237,6 +2437,17 @@ h1, h2, h3, .svc-title, .hp-sec-title, .cal-month, .queue-ticket,
   }
 </style>
 
+<style id="splash-timing">
+  /* Cinematic intro retimed to a tight ~1s reveal */
+  .splash{ transition:opacity .4s ease; }
+  .splash-brand{ animation-duration:.55s; animation-delay:.05s; }
+  .splash-sub{ animation-duration:.42s; animation-delay:.28s; }
+  .splash-rule::after{ animation-duration:.5s; animation-delay:.34s; }
+  .splash-tag{ animation-duration:.42s; animation-delay:.55s; }
+  .splash::before{ animation:splashAura .8s ease .05s both; }
+  @keyframes splashAura{ from{ opacity:0; } to{ opacity:1; } }
+</style>
+
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
 
@@ -2246,14 +2457,15 @@ h1, h2, h3, .svc-title, .hp-sec-title, .cal-month, .queue-ticket,
 
     <!-- HERO -->
     <header class="hp-hero">
+      <div class="hp-hero-inner">
       <div class="hp-kicker">
         <span class="hp-kick-star">✦</span> BANGS · Barber Shop <span class="hp-kick-sep">—</span> Boumerdès
       </div>
       <h1 class="hp-brand">BANGS</h1>
       <div class="hp-brand-rule"></div>
       <h2 class="hp-statement">
-        <span class="hp-st-line">Votre style.</span>
-        <span class="hp-st-line hp-st-alt">Notre précision.</span>
+        <span class="hp-mask"><span class="hp-st-line">Votre style.</span></span>
+        <span class="hp-mask hp-mask-alt"><span class="hp-st-line hp-st-alt">Notre précision.</span></span>
       </h2>
       <p class="hp-lead">Dégradés nets, barbes sculptées, soins premium.<br class="hp-br">Réservez votre fauteuil en quelques secondes.</p>
       <div class="hp-cta-row">
@@ -2266,10 +2478,11 @@ h1, h2, h3, .svc-title, .hp-sec-title, .cal-month, .queue-ticket,
         <div class="hp-stat-sep"></div>
         <div class="hp-stat"><span class="hp-stat-lbl">Disponibilité</span><b>6j/7</b></div>
       </div>
+      </div><!-- /.hp-hero-inner -->
     </header>
 
     <!-- LIVE QUEUE BOARD -->
-    <section class="hp-sec hp-board rv">
+    <section class="hp-sec hp-board rv rv-stagger">
       <div class="hp-sec-head">
         <div class="hp-sec-live"><i class="hp-pulse-dot"></i><span>En direct</span></div>
         <div>
@@ -2286,7 +2499,7 @@ h1, h2, h3, .svc-title, .hp-sec-title, .cal-month, .queue-ticket,
     </section>
 
     <!-- ADDRESS -->
-    <section class="hp-sec hp-find rv">
+    <section class="hp-sec hp-find rv rv-stagger">
       <div class="hp-sec-head">
         <div>
           <span class="hp-overline">Nous trouver</span>
@@ -2304,7 +2517,7 @@ h1, h2, h3, .svc-title, .hp-sec-title, .cal-month, .queue-ticket,
     </section>
 
     <!-- PRODUCTS -->
-    <section class="hp-sec hp-shop rv">
+    <section class="hp-sec hp-shop rv rv-stagger">
       <div class="hp-sec-head">
         <div>
           <span class="hp-overline">Boutique</span>
@@ -2993,7 +3206,7 @@ function showPage(p) {
 
 // Lightweight scroll reveal for homepage sections.
 function setupHomeReveals(){
-  const els = document.querySelectorAll('.rv');
+  const els = document.querySelectorAll('.rv, .rv-stagger');
   if (!('IntersectionObserver' in window)) {
     els.forEach(e => e.classList.add('is-visible'));
     return;
@@ -3004,7 +3217,7 @@ function setupHomeReveals(){
       entries.forEach(en => {
         if (en.isIntersecting) { en.target.classList.add('is-visible'); io.unobserve(en.target); }
       });
-    }, { threshold: 0.06, rootMargin: '0px 0px -6% 0px' });
+    }, { threshold: 0.08, rootMargin: '0px 0px -5% 0px' });
     io.observe(e);
   });
 }
@@ -3523,6 +3736,15 @@ function renderSummary() {
   document.getElementById('sum-name').textContent = document.getElementById('inp-name').value;
   document.getElementById('sum-phone').textContent = document.getElementById('inp-phone').value;
   document.getElementById('sum-price').textContent = getSummaryPriceText();
+  // Luxury motion: champagne flash on summary values (pure presentation)
+  ['sum-service','sum-barber','sum-date','sum-time','sum-name','sum-phone','sum-price'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el && el.textContent.trim() && el.textContent.trim() !== '—') {
+      el.classList.remove('sum-flash');
+      void el.offsetWidth;
+      el.classList.add('sum-flash');
+    }
+  });
 }
 
 function formatDate(str) {
@@ -5406,10 +5628,21 @@ window.addEventListener('load', async () => {
   // Populate dynamic admin selects (deferred to ensure function is defined)
   try { populateAdminSelects(); } catch(e) {}
   const splash = document.getElementById('splash');
+  const reduceIntroMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (splash) {
-    // Keyframe reveal runs on paint; just fade + remove the overlay quickly.
-    setTimeout(() => splash.classList.add('hide'), 1300);
-    setTimeout(() => { splash.style.display = 'none'; }, 1800);
+    // Cinematic intro ~1s, played once per session — repeat visits skip straight in.
+    const introSeen = sessionStorage.getItem('bangs_intro_v3');
+    if (reduceIntroMotion || introSeen || splash.style.display === 'none') {
+      splash.style.display = 'none';
+      document.documentElement.classList.remove('intro-live');
+    } else {
+      sessionStorage.setItem('bangs_intro_v3', '1');
+      setTimeout(() => splash.classList.add('hide'), 850);
+      setTimeout(() => {
+        splash.style.display = 'none';
+        document.documentElement.classList.remove('intro-live');
+      }, 1300);
+    }
   }
 });
 
@@ -5467,6 +5700,110 @@ async function checkUpcomingTickets() {
 
 // Check every 30 seconds
 setInterval(checkUpcomingTickets, 30000);
+
+// ── LUXURY MOTION SYSTEM — desktop interactivity (presentation only) ──
+(function () {
+  var isAdminApp = typeof IS_ADMIN_APP !== 'undefined' && IS_ADMIN_APP;
+  var reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var splashEl = document.getElementById('splash');
+  // Repeat visit or reduced motion → skip splash entirely (before first paint).
+  if (!isAdminApp && splashEl && (reduceMotion || sessionStorage.getItem('bangs_intro_v3'))) {
+    splashEl.style.display = 'none';
+  }
+  // First visit this session → hold hero choreography until the splash lifts.
+  if (!isAdminApp && splashEl && !reduceMotion && !sessionStorage.getItem('bangs_intro_v3')) {
+    document.documentElement.classList.add('intro-live');
+  }
+  if (isAdminApp) return;
+  if (reduceMotion) return;
+  var finePointer = window.matchMedia && matchMedia('(pointer:fine)').matches;
+
+  // 1) Micro-parallax — hero inner drifts a whisper on scroll (desktop only)
+  function initHeroParallax() {
+    if (!finePointer) return;
+    if (window.innerWidth < 900) return;
+    var hero = document.querySelector('.hp-hero');
+    var inner = document.querySelector('.hp-hero-inner');
+    if (!hero || !inner) return;
+    var ticking = false;
+    function update() {
+      ticking = false;
+      var r = hero.getBoundingClientRect();
+      var vh = window.innerHeight || document.documentElement.clientHeight;
+      if (r.bottom < -40 || r.top > vh + 40) return;
+      var p = Math.max(0, Math.min(vh - r.top, 520)) / 520;
+      var y = Math.round(p * 24 * 100) / 100;
+      inner.style.transform = 'translate3d(0,' + y + 'px,0)';
+    }
+    window.addEventListener('scroll', function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    window.addEventListener('resize', update, { passive: true });
+    update();
+  }
+
+  // 2) Magnetic CTA — desktop only, 5–8px follow + gentle scale
+  function initMagneticCta() {
+    if (!finePointer) return;
+    var btn = document.querySelector('.hp-cta');
+    if (!btn) return;
+    var rad = 8;
+    // Release the entrance-animation fill once the hero has settled, so the
+    // magnetic inline transform can take over (presentation only).
+    setTimeout(function () {
+      if (btn) btn.style.animation = 'none';
+    }, 1700);
+    btn.addEventListener('mousemove', function (e) {
+      var r = btn.getBoundingClientRect();
+      var dx = e.clientX - (r.left + r.width / 2);
+      var dy = e.clientY - (r.top + r.height / 2);
+      var dist = Math.sqrt(dx * dx + dy * dy);
+      var ease = 1 - Math.min(1, dist / 240) * 0.45; // soften far from centre
+      var mx = Math.max(-rad, Math.min(rad, dx * 0.16 * ease));
+      var my = Math.max(-rad, Math.min(rad, dy * 0.16 * ease));
+      btn.style.animation = 'none';
+      btn.style.transition = 'transform .08s cubic-bezier(.16,1,.3,1), box-shadow .25s cubic-bezier(.4,0,.2,1), background .25s cubic-bezier(.4,0,.2,1), color .2s, border-color .25s';
+      btn.style.transform = 'translate3d(' + mx.toFixed(2) + 'px,' + my.toFixed(2) + 'px,0) scale(1.02)';
+    });
+    btn.addEventListener('mouseleave', function () {
+      btn.style.transition = '';
+      btn.style.transform = '';
+    });
+  }
+
+  // 3) Cursor — soft gold reticle that follows the pointer (desktop)
+  function initLuxCursor() {
+    if (!finePointer) return;
+    var cursor = document.createElement('div');
+    cursor.className = 'lux-cursor';
+    document.body.appendChild(cursor);
+    var tx = 0, ty = 0, x = 0, y = 0, moved = false;
+    var hotSelector = '.hp-cta, .btn-primary, .btn-next, .btn-back, .svc-card, .svc-tab, .barber-card, .slot, .cal-day, .cal-nav button, .product-card, .product-order-btn, .nav-item, .contact-card, .hp-address, .lux-cal-btn, .lux-review-link, .lux-alert-btn, a, button';
+    window.addEventListener('mousemove', function (e) {
+      tx = e.clientX; ty = e.clientY;
+      if (!moved) { moved = true; cursor.style.opacity = '1'; }
+    }, { passive: true });
+    document.addEventListener('mouseover', function (e) {
+      var t = e.target;
+      if (t && t.closest && t.closest(hotSelector)) cursor.classList.add('cursor-hot');
+    });
+    document.addEventListener('mouseout', function (e) {
+      var t = e.target;
+      if (t && t.closest && t.closest(hotSelector)) cursor.classList.remove('cursor-hot');
+    });
+    (function loop() {
+      x += (tx - x) * 0.22;
+      y += (ty - y) * 0.22;
+      cursor.style.setProperty('--cx', x.toFixed(2) + 'px');
+      cursor.style.setProperty('--cy', y.toFixed(2) + 'px');
+      requestAnimationFrame(loop);
+    })();
+  }
+
+  initHeroParallax();
+  initMagneticCta();
+  initLuxCursor();
+})();
 
 </script>
 
