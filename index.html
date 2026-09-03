@@ -6,20 +6,41 @@
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#000000">
 <title>BANGS Barber Shop</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Playfair+Display:wght@600;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <style>
 :root {
-  --teal: #222222;
-  --teal-dark: #111111;
-  --teal-light: #444444;
-  --gold: #111111;
-  --gold-light: #333333;
-  --white: #111111;
-  --bg: #f5f5f5;
+  /* Ultra-premium palette */
+  --teal: #1a1a1a;
+  --teal-dark: #0a0a0a;
+  --teal-light: #3a3a3a;
+  --gold: #c9a962;
+  --gold-light: #e0c989;
+  --gold-deep: #a8894a;
+  --white: #0f0f0f;
+  --bg: #f7f6f3;
+  --bg-deep: #0c0c0c;
   --card: #ffffff;
-  --card2: #f0f0f0;
-  --border: rgba(0,0,0,0.12);
+  --card2: #f0eee9;
+  --border: rgba(0,0,0,0.1);
+  --border-soft: rgba(0,0,0,0.06);
+  --ink: #111111;
+  --ink-soft: rgba(0,0,0,0.55);
+  --ink-faint: rgba(0,0,0,0.35);
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+  --shadow-md: 0 8px 28px rgba(0,0,0,0.08);
+  --shadow-lg: 0 18px 48px rgba(0,0,0,0.12);
+  --font-display: 'Playfair Display', 'Cormorant Garamond', serif;
+  --font-serif-alt: 'Cormorant Garamond', 'Playfair Display', serif;
+  --font-body: 'DM Sans', sans-serif;
+  --ease-lux: cubic-bezier(.4,0,.2,1);
+  --ease-spring: cubic-bezier(.34,1.56,.64,1);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+  --hairline: 1px solid rgba(0,0,0,0.08);
+  --gold-line: linear-gradient(90deg, transparent, rgba(201,169,98,0.65), transparent);
 }
 
 * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
@@ -1790,6 +1811,365 @@ html{ scroll-behavior:smooth; }
 @keyframes fadeUp { from { opacity:0; transform:translateY(15px); } to { opacity:1; transform:translateY(0); } }
 @keyframes spin { to { transform:rotate(360deg); } }
 @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:.5; } }
+
+/* ═══════════════════════════════════════════════════════════
+   ULTRA PREMIUM / LUXURY LAYER
+   Pure presentation — zero business logic touched
+   ═══════════════════════════════════════════════════════════ */
+
+/* — Base canvas: warm editorial ivory — */
+body, #page-booking, #page-hours, #page-boutique { background:#f7f6f3; }
+.page { background:#f7f6f3; }
+
+/* — Global serif display refinement — */
+h1, h2, h3, .svc-title, .hp-sec-title, .cal-month, .queue-ticket,
+.hours-time, .hero-logo, .hp-brand, .summary-price, .success-wrap h2 {
+  font-family: var(--font-display);
+}
+
+/* — Cinematic micro ambient glow behind everything — */
+#page-home::after {
+  content:''; position:fixed; inset:0; z-index:0; pointer-events:none;
+  background:
+    radial-gradient(60rem 30rem at 110% -10%, rgba(201,169,98,.08), transparent 60%),
+    radial-gradient(50rem 26rem at -20% 110%, rgba(0,0,0,.035), transparent 60%);
+}
+
+/* — Buttons: luxury black → champagne sweep — */
+.btn-next, .btn-primary, .hp-cta {
+  position:relative; overflow:hidden; isolation:isolate;
+  border-radius:var(--radius-md);
+}
+.btn-next::after, .btn-primary::after, .hp-cta::after {
+  content:''; position:absolute; top:0; left:-120%; width:70%; height:100%;
+  background:linear-gradient(105deg, transparent, rgba(255,255,255,.22), transparent);
+  transform:skewX(-20deg); transition:left .55s var(--ease-lux); z-index:1; pointer-events:none;
+}
+.btn-next:hover::after, .btn-primary:hover::after, .hp-cta:hover::after { left:150%; }
+.btn-next:hover, .btn-primary:hover { background:var(--teal-dark); }
+
+/* — Bottom nav: floating frosted panel — */
+.bottom-nav {
+  background:rgba(247,246,243,.82);
+  -webkit-backdrop-filter:blur(22px) saturate(1.4);
+  backdrop-filter:blur(22px) saturate(1.4);
+  border-top:none;
+  box-shadow:0 -1px 0 rgba(0,0,0,.04), 0 -14px 40px rgba(0,0,0,.05);
+}
+@media (min-width:768px){
+  .bottom-nav{
+    left:50%; right:auto; transform:translateX(-50%);
+    max-width:720px; border-radius:0 0 22px 22px;
+  }
+}
+.nav-item { letter-spacing:.09em; font-size:.5rem; }
+.nav-item.active { color:var(--gold-deep); }
+.nav-item.active .nav-dot { background:var(--gold); box-shadow:0 0 0 3px rgba(201,169,98,.16); }
+.nav-item.active svg { stroke-width:2; }
+
+/* — Page headers: editorial — */
+.page-header { border-bottom:var(--hairline); background:linear-gradient(180deg,#faf9f6,#f7f6f3); }
+.page-header .label { color:var(--gold-deep); letter-spacing:.42em; }
+.page-header h1 { letter-spacing:-.025em; }
+
+/* — Steps: refined jewelry — */
+.steps { background:transparent; border-bottom:var(--hairline); padding:1.6rem 1.2rem 1.3rem; }
+.step-circle {
+  width:40px; height:40px; border:1.5px solid rgba(0,0,0,.14); background:transparent;
+  font-family:var(--font-display); font-size:.72rem; font-weight:600;
+}
+.step.active .step-circle { border-color:var(--gold); color:var(--gold-deep); background:#fffdf7; box-shadow:0 0 0 4px rgba(201,169,98,.14); transform:scale(1.06); }
+.step.done .step-circle { background:var(--gold-deep); border-color:var(--gold-deep); color:#fff; }
+.step.done .step-circle::before { color:#fff; font-weight:700; }
+.step-line { height:1px; background:rgba(0,0,0,.09); }
+.step-line.done { background:linear-gradient(90deg, var(--gold-deep), rgba(201,169,98,.4)); }
+.step-label { letter-spacing:.16em; }
+.step.active .step-label { color:var(--gold-deep); }
+
+/* — Service tabs: silk pills — */
+.svc-tabs { gap:.55rem; padding:0 0 .9rem; border-bottom:var(--hairline); }
+.svc-tab {
+  border:1px solid rgba(0,0,0,.07); background:#fff; border-radius:999px;
+  font-size:.58rem; letter-spacing:.14em; font-weight:600; color:rgba(0,0,0,.55);
+  box-shadow:var(--shadow-sm);
+}
+.svc-tab.on { background:var(--teal-dark); color:#f3e6c8; border-color:var(--teal-dark); }
+.svc-tab.on .svc-tab-count { background:rgba(201,169,98,.28); }
+.svc-tab-count { background:rgba(0,0,0,.06); }
+
+/* — Service cards: editorial menu — */
+.svc-card {
+  border:1px solid var(--border-soft); border-radius:var(--radius-lg);
+  background:#fff;
+  box-shadow:var(--shadow-sm);
+}
+.svc-card:hover { border-color:rgba(0,0,0,.14); box-shadow:var(--shadow-md); transform:translateY(-5px); }
+.svc-card.is-sel {
+  border-color:var(--gold);
+  box-shadow:0 0 0 1px var(--gold), var(--shadow-md);
+  transform:translateY(-4px);
+}
+.svc-media { background:#0d0d0d; }
+.svc-media::after { background:linear-gradient(to top, rgba(0,0,0,.78), rgba(0,0,0,.12) 48%, rgba(0,0,0,0) 72%); opacity:1; }
+.svc-chip {
+  background:rgba(12,12,12,.62); color:#e9dcb8; -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+  border:1px solid rgba(255,255,255,.16); letter-spacing:.2em; font-weight:600;
+}
+.svc-check { background:var(--gold); box-shadow:0 3px 14px rgba(0,0,0,.4); }
+.svc-title { letter-spacing:-.01em; font-weight:600; }
+.svc-dur-lbl { letter-spacing:.18em; color:var(--ink-faint); }
+.svc-price { color:var(--gold-deep); font-weight:700; }
+.svc-foot { border-top:var(--hairline); }
+.svc-cta {
+  border-radius:999px; font-size:.62rem; letter-spacing:.2em;
+  background:var(--teal-dark); color:#f3e6c8; border-color:var(--teal-dark);
+}
+.svc-card:hover .svc-cta, .svc-card.is-sel .svc-cta { background:var(--gold-deep); color:#fff; border-color:var(--gold-deep); }
+
+/* — Calendar: classic luxury — */
+.cal-nav button { border-radius:999px; width:38px; height:38px; border:1px solid rgba(0,0,0,.1); background:#fff; }
+.cal-nav button:hover { border-color:var(--gold); color:var(--gold-deep); background:#fffdf7; }
+.cal-month { letter-spacing:-.01em; }
+.cal-day { border-radius:var(--radius-md); background:#fff; box-shadow:var(--shadow-sm); }
+.cal-day.selected { background:var(--teal-dark); border-color:var(--teal-dark); box-shadow:0 6px 18px rgba(0,0,0,.18); }
+.cal-day.today { border-color:rgba(201,169,98,.5); color:var(--gold-deep); }
+.cal-day:hover:not(.disabled):not(.empty) { border-color:var(--gold); color:var(--gold-deep); }
+.cal-day-name { letter-spacing:.2em; color:var(--ink-faint); }
+
+/* — Time slots: tailored buttons — */
+.slots-title { letter-spacing:.26em; color:var(--ink-faint); }
+.slot {
+  border-radius:999px; font-size:.8rem; font-weight:600; letter-spacing:.02em;
+  background:#fff; box-shadow:var(--shadow-sm);
+}
+.slot:hover:not(.booked) { border-color:var(--gold); color:var(--gold-deep); background:#fffdf7; box-shadow:0 4px 14px rgba(201,169,98,.16); }
+.slot.selected { background:var(--teal-dark); border-color:var(--teal-dark); box-shadow:0 6px 18px rgba(0,0,0,.2); }
+.slot.booked { background:transparent; }
+
+/* — Forms: quiet luxury — */
+.form-label { letter-spacing:.22em; color:var(--ink-faint); }
+.form-input { border-radius:var(--radius-md); background:#fff; font-weight:400; }
+.form-input:focus { border-color:var(--gold); box-shadow:0 0 0 4px rgba(201,169,98,.14); transform:none; }
+.form-input::placeholder { color:rgba(0,0,0,.28); }
+
+/* — Summary: document card — */
+.summary-card {
+  background:#fff; border:1px solid var(--border-soft); border-left:2px solid var(--gold);
+  border-radius:var(--radius-lg); box-shadow:var(--shadow-md); padding:1.9rem 1.6rem;
+}
+.summary-row { border-bottom:var(--hairline); }
+.summary-key { letter-spacing:.18em; color:var(--ink-faint); }
+.summary-val { font-weight:600; }
+#sum-price { color:var(--gold-deep) !important; font-family:var(--font-display); font-size:1.1rem; }
+
+/* — Success: gilded — */
+.success-wrap { padding-top:4rem; }
+.success-icon {
+  position:relative; font-size:0; width:96px; height:96px; border-radius:50%;
+  background:var(--teal-dark); display:flex; align-items:center; justify-content:center;
+  box-shadow:0 18px 44px rgba(0,0,0,.24), inset 0 0 0 2px rgba(201,169,98,.55);
+  animation:luxCheckPop .6s var(--ease-spring);
+}
+.success-icon::before{
+  content:''; position:absolute; inset:-8px; border-radius:50%;
+  border:1px solid rgba(201,169,98,.3);
+}
+.success-icon::after { content:'✓'; color:#e8d9b0; font-size:2.5rem; font-weight:400; font-family:var(--font-display); }
+@keyframes luxCheckPop { 0%{ transform:scale(0) rotate(-12deg); opacity:0; } 55%{ transform:scale(1.08) rotate(2deg); opacity:1; } 100%{ transform:scale(1) rotate(0); opacity:1; } }
+.success-wrap h2 { font-size:2.5rem; letter-spacing:-.02em; }
+#success-details {
+  background:#fff; border:1px solid var(--border-soft) !important;
+  border-left:2px solid var(--gold) !important; border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-md);
+}
+#btn-success { border-radius:var(--radius-md); }
+
+/* Luxury success ticket card */
+.lux-success-card { text-align:left; }
+.lux-success-head { text-align:center; padding:1.1rem .6rem .9rem; }
+.lux-success-tick {
+  font-family:var(--font-display); font-size:3.4rem; line-height:1; font-weight:700;
+  color:var(--gold-deep); letter-spacing:.02em;
+}
+.lux-success-tick-lbl {
+  margin-top:.5rem; font-size:.56rem; letter-spacing:.34em; text-transform:uppercase;
+  color:var(--ink-faint); font-weight:600;
+}
+.lux-success-note { margin-top:.4rem; font-size:.72rem; color:var(--ink-soft); }
+.lux-success-divider { height:1px; background:var(--gold-line); margin:.2rem 0 .6rem; }
+.lux-success-rows { display:flex; flex-direction:column; gap:.65rem; padding:.4rem .2rem .8rem; }
+.lux-success-row {
+  display:flex; justify-content:space-between; align-items:center; gap:1rem;
+  padding-bottom:.6rem; border-bottom:var(--hairline); font-size:.82rem;
+}
+.lux-success-row:last-child { border-bottom:none; padding-bottom:0; }
+.lux-success-row span { font-size:.6rem; letter-spacing:.16em; text-transform:uppercase; color:var(--ink-faint); font-weight:600; }
+.lux-success-row b { font-weight:600; color:var(--ink); text-align:right; }
+.lux-cal-btn {
+  display:flex; align-items:center; justify-content:center; gap:.4rem;
+  padding:.78rem; border:1px solid var(--gold); color:var(--gold-deep); border-radius:999px;
+  font-size:.66rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase;
+  text-decoration:none; margin-bottom:.6rem; transition:all .22s var(--ease-lux);
+  background:rgba(201,169,98,.05);
+}
+.lux-cal-btn:hover { background:var(--gold-deep); color:#fff; }
+.lux-alert-btn {
+  width:100%; padding:.82rem; cursor:pointer; font-family:var(--font-body); font-size:.76rem; font-weight:600;
+  color:var(--ink); background:rgba(0,0,0,.04); border:1px solid rgba(0,0,0,.12);
+  border-radius:999px; transition:all .22s var(--ease-lux);
+}
+.lux-alert-btn:hover { background:var(--teal-dark); color:#e8d9b0; border-color:var(--teal-dark); }
+.lux-review-link {
+  margin-top:.9rem; width:100%; padding:.85rem 1.5rem; cursor:pointer;
+  background:none; border:1px solid rgba(201,169,98,.5); color:var(--gold-deep);
+  font-family:var(--font-body); font-size:.7rem; font-weight:700; letter-spacing:.16em;
+  text-transform:uppercase; border-radius:999px; transition:all .22s var(--ease-lux);
+}
+.lux-review-link:hover { background:rgba(201,169,98,.08); }
+
+/* — Barber cards: fashion-campaign portraits — */
+.barbers-list { gap:.9rem; }
+.barber-card {
+  background:#fff; border:1px solid var(--border-soft); border-radius:var(--radius-lg);
+  padding:1.35rem .6rem 1.1rem; box-shadow:var(--shadow-sm);
+  transition:transform .3s var(--ease-lux), box-shadow .3s var(--ease-lux), border-color .3s var(--ease-lux);
+}
+.barber-card:hover { border-color:rgba(201,169,98,.5); box-shadow:var(--shadow-md); transform:translateY(-4px); }
+.barber-card.selected { border-color:var(--gold); box-shadow:0 0 0 1px var(--gold), var(--shadow-md); }
+.barber-card.selected::after {
+  background:var(--gold); box-shadow:0 2px 8px rgba(201,169,98,.45);
+}
+.barber-avatar {
+  width:78px; height:78px; border-radius:50%; border:1px solid rgba(201,169,98,.35);
+  background:linear-gradient(140deg,#f2efe8,#e9e4d8); font-size:2rem;
+  box-shadow:inset 0 0 0 4px #fff, 0 6px 18px rgba(0,0,0,.06);
+}
+.barber-card.selected .barber-avatar { border-color:var(--gold); }
+.barber-name { font-family:var(--font-display); font-size:.92rem; font-weight:600; letter-spacing:-.01em; }
+.barber-card.disabled { opacity:.4; filter:grayscale(.7); }
+
+/* — Summary price emphasis — */
+.summary-card { position:relative; }
+.summary-card::before {
+  content:''; position:absolute; top:0; right:0; width:70px; height:70px;
+  background:radial-gradient(circle at 100% 0, rgba(201,169,98,.1), transparent 70%);
+  pointer-events:none; border-radius:0 var(--radius-lg) 0 0;
+}
+
+/* — Live queue: concierge board — */
+.queue-panel { background:rgba(255,255,255,.85); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); border:1px solid var(--border-soft); border-radius:var(--radius-lg); box-shadow:var(--shadow-md); }
+.queue-header { letter-spacing:.34em; }
+.queue-header .queue-live-dot { background:var(--gold); }
+.queue-card { border-radius:var(--radius-md); box-shadow:var(--shadow-sm); }
+.queue-card.busy { background:var(--teal-dark); border-color:var(--teal-dark); box-shadow:0 10px 26px rgba(0,0,0,.22); }
+.queue-ticket { color:var(--gold-deep); }
+.queue-card.busy .queue-ticket { color:#e8d9b0; }
+.queue-status-pill { letter-spacing:.16em; }
+.my-ticket-card { border-radius:var(--radius-md); border:1px dashed rgba(201,169,98,.5); background:rgba(201,169,98,.07); }
+
+/* — Reviews: editorial testimonial — */
+.review-form { border:1px solid var(--border-soft); border-left:2px solid var(--gold); border-radius:var(--radius-lg); box-shadow:var(--shadow-sm); }
+.review-card { border:1px solid var(--border-soft); border-left:2px solid var(--gold); border-radius:var(--radius-lg); box-shadow:var(--shadow-sm); }
+.review-author { letter-spacing:-.01em; }
+.review-stars { color:var(--gold-deep); letter-spacing:.08em; }
+.star-picker span { color:rgba(0,0,0,.22); transition:transform .12s var(--ease-spring), color .12s; }
+.star-picker span:hover { transform:scale(1.15); color:var(--gold); }
+.star-picker span.on { color:var(--gold); transform:scale(1.1); }
+
+/* — Hours & contact — */
+.section-label { letter-spacing:.36em; color:var(--gold-deep); }
+.hours-card { border:1px solid var(--border-soft); border-left:2px solid var(--gold); border-radius:var(--radius-lg); box-shadow:var(--shadow-sm); }
+.hours-day { letter-spacing:.14em; }
+.hours-time { color:var(--gold-deep); }
+.contact-card { border:1px solid var(--border-soft); border-radius:var(--radius-lg); box-shadow:var(--shadow-sm); }
+.contact-card:hover { border-color:rgba(201,169,98,.5); transform:translateX(4px); box-shadow:var(--shadow-md); }
+.contact-icon { border-radius:var(--radius-md); border:1px solid rgba(0,0,0,.08); }
+
+/* — Products: atelier — */
+.product-card { border:1px solid var(--border-soft); border-radius:var(--radius-lg); box-shadow:var(--shadow-sm); }
+.product-card:hover { border-color:rgba(201,169,98,.45); transform:translateY(-3px); box-shadow:var(--shadow-md); }
+.product-price { color:var(--gold-deep); font-family:var(--font-display); font-size:1rem; }
+.product-order-btn { border-radius:999px; letter-spacing:.14em; }
+.product-order-btn:hover { background:var(--teal-dark); border-color:var(--teal-dark); }
+
+/* — Homepage hero: ivory editorial — */
+.hp-hero { background:linear-gradient(168deg,#f1efe9 0%,#faf9f6 46%,#f2f0ea 100%); }
+.hp-hero::before {
+  background:
+    radial-gradient(46rem 22rem at 82% 8%, rgba(201,169,98,.14) 0%, transparent 58%),
+    radial-gradient(40rem 20rem at 12% 96%, rgba(0,0,0,.03) 0%, transparent 55%);
+}
+.hp-kicker { letter-spacing:.36em; color:rgba(0,0,0,.45); }
+.hp-kick-star { color:var(--gold); }
+.hp-brand { font-weight:900; }
+.hp-brand-rule { background:var(--gold-line); }
+.hp-st-line { font-weight:700; letter-spacing:-.03em; }
+.hp-st-alt { font-style:italic; font-weight:500; color:rgba(0,0,0,.6); }
+.hp-overline { letter-spacing:.3em; color:var(--gold-deep); }
+.hp-sec-live { background:rgba(201,169,98,.1); border:1px solid rgba(201,169,98,.25); color:var(--gold-deep); }
+.hp-pulse-dot { background:var(--gold); }
+.hp-address { border-radius:var(--radius-lg); border:1px solid var(--border-soft); box-shadow:var(--shadow-sm); }
+.hp-address:hover { border-color:rgba(201,169,98,.45); box-shadow:var(--shadow-md); }
+.hp-address-icon { background:rgba(201,169,98,.1); color:var(--gold-deep); }
+
+/* — Scroll reveal refinement — */
+.rv { transform:translateY(24px); transition:opacity .7s var(--ease-lux), transform .7s var(--ease-lux); will-change:opacity,transform; }
+.rv.is-visible { transform:translateY(0); }
+
+/* — Hairline top accent on booking pages — */
+#page-booking, #page-hours, #page-boutique { box-shadow:inset 0 1px 0 rgba(0,0,0,.04); }
+
+/* — Subtle parallax for hp-hero on scroll — */
+.hp-hero { transform-style:preserve-3d; will-change:transform; }
+#page-home { overflow:auto; } /* enable scroll for parallax */
+
+/* — Desktop editorial: centered 720px column with breathing room — */
+@media (min-width:768px) {
+  .steps { padding:1.6rem 2rem 1.3rem; }
+  .svc-tabs { padding:0 0 1.1rem; }
+  .svc-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.25rem; }
+  .svc-card:hover { transform:translateY(-8px); }
+  .barbers-list { grid-template-columns:repeat(4,1fr); gap:1.1rem; }
+  .barber-avatar { width:90px; height:90px; }
+  .cal-nav button { width:44px; height:44px; }
+  .slots-grid { grid-template-columns:repeat(auto-fill,minmax(100px,1fr)); gap:.9rem; }
+  .form-input { padding:1.15rem 1.3rem; font-size:.95rem; }
+  .summary-card { padding:2.2rem 2rem; }
+  .hp-hero { padding:6.5rem 2rem 4.5rem; }
+  .hp-stats { gap:2rem; }
+  .hp-stat { padding:0 2rem; }
+  .hp-sec { padding:2.8rem 2rem 1.5rem; }
+  .queue-panel { border-radius:20px; }
+  .queue-avatar, .queue-avatar-fallback { width:56px; height:56px; }
+}
+
+/* — Focus-visible refinement for accessibility — */
+*:focus-visible {
+  outline:2px solid var(--gold);
+  outline-offset:2px;
+  border-radius:inherit;
+}
+
+/* — Reduced motion: disable transforms/parallax — */
+@media (prefers-reduced-motion:reduce) {
+  .hp-hero, .svc-card:hover, .barber-card:hover, .slot:hover:not(.booked),
+  .cal-day:hover:not(.disabled):not(.empty), .rv { transform:none !important; }
+  .svc-media-img, .barber-avatar img, .product-img { transition:none !important; }
+}
+
+/* — iOS safe-area fixes — */
+@supports(padding-bottom:env(safe-area-inset-bottom)) {
+  .bottom-nav { padding-bottom:calc(.6rem + env(safe-area-inset-bottom)); }
+  #page-booking, #page-hours, #page-boutique {
+    padding-bottom:calc(8rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* — Desktop viewport: hero no longer fullscreen — */
+@media (min-width:1024px) {
+  #page-home { min-height:auto; }
+  .hp-hero { min-height:calc(100vh - 200px); }
+}
 </style>
 </head>
 <body>
@@ -1806,36 +2186,46 @@ html{ scroll-behavior:smooth; }
 
 <style>
   .splash{
-    position:fixed; inset:0; z-index:9999; background:#0e0e0e;
+    position:fixed; inset:0; z-index:9999; background:#0c0c0c;
     display:flex; flex-direction:column; align-items:center; justify-content:center;
     gap:1rem; color:#fff; opacity:1;
-    transition:opacity .4s ease .15s;
+    transition:opacity .45s ease .15s;
+  }
+  .splash::before{
+    content:''; position:absolute; inset:0; pointer-events:none;
+    background:
+      radial-gradient(42rem 20rem at 50% 40%, rgba(201,169,98,.12) 0%, transparent 62%),
+      radial-gradient(30rem 16rem at 15% 90%, rgba(255,255,255,.03) 0%, transparent 60%);
   }
   .splash.hide{ opacity:0; pointer-events:none; }
-  .splash-logo{ display:flex; flex-direction:column; align-items:center; }
+  .splash-logo{ display:flex; flex-direction:column; align-items:center; position:relative; }
   .splash-brand{
-    font-family:'Playfair Display',serif; font-size:clamp(3.4rem,14vw,5rem);
-    font-weight:700; letter-spacing:.08em; line-height:1; color:#ffffff;
-    opacity:0; transform:scale(.92);
-    animation:splIn .55s cubic-bezier(.34,1.56,.64,1) .02s forwards;
+    font-family:'Playfair Display',serif; font-size:clamp(3.6rem,15vw,5.4rem);
+    font-weight:700; letter-spacing:.12em; text-indent:.12em; line-height:1; color:#f5f1e6;
+    opacity:0; transform:scale(.94);
+    animation:splIn .6s cubic-bezier(.34,1.56,.64,1) .02s forwards;
+    text-shadow:0 0 60px rgba(201,169,98,.22);
   }
   .splash-sub{
-    margin-top:.45rem; font-size:.58rem; letter-spacing:.5em; text-indent:.5em;
-    text-transform:uppercase; color:rgba(255,255,255,.5); font-weight:500;
+    margin-top:.5rem; font-size:.56rem; letter-spacing:.55em; text-indent:.55em;
+    text-transform:uppercase; color:rgba(232,217,176,.55); font-weight:500;
     opacity:0; transform:translateY(6px);
-    animation:splUp .5s ease .32s forwards;
+    animation:splUp .5s ease .34s forwards;
   }
   .splash-rule{
-    width:110px; height:1px; margin-top:.35rem; position:relative; overflow:hidden;
+    width:150px; height:1px; margin-top:.45rem; position:relative; overflow:hidden;
+    background:rgba(255,255,255,.08);
   }
   .splash-rule::after{
-    content:''; position:absolute; inset:0; background:#ffffff;
-    transform:scaleX(0); transform-origin:left; animation:splGrow .55s ease .42s forwards;
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(90deg, transparent, #e0c989, transparent);
+    transform:scaleX(0); transform-origin:center;
+    animation:splGrow .7s ease .42s forwards;
   }
   .splash-tag{
-    font-size:.55rem; letter-spacing:.32em; text-transform:uppercase;
-    color:rgba(255,255,255,.35);
-    opacity:0; animation:splFade .6s ease .8s forwards;
+    font-size:.52rem; letter-spacing:.4em; text-indent:.4em; text-transform:uppercase;
+    color:rgba(201,169,98,.5);
+    opacity:0; animation:splFade .65s ease .82s forwards;
   }
   @keyframes splIn{ to{ opacity:1; transform:scale(1); } }
   @keyframes splUp{ to{ opacity:1; transform:translateY(0); } }
@@ -2016,12 +2406,13 @@ html{ scroll-behavior:smooth; }
   <!-- STEP 5: Success -->
   <div class="step-content" id="step-5">
     <div class="success-wrap">
-      <div class="success-icon">✅</div>
-      <h2>Réservé!</h2>
-      <div id="success-details" style="background:#ffffff;border:1px solid var(--border);border-left:3px solid #000000;padding:1.2rem;margin-bottom:1.5rem;text-align:left;width:100%"></div>
-      <p style="font-size:.8rem;color:rgba(0,0,0,0.4)">À bientôt chez BANGS! ✂️</p>
+      <div class="success-icon"></div>
+      <h2>Réservé</h2>
+      <p style="font-size:.62rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold-deep);font-weight:600">Votre fauteuil vous attend</p>
+      <div id="success-details" style="background:#ffffff;padding:1.2rem;margin:1.4rem 0 1rem;text-align:left;width:100%"></div>
+      <p style="font-size:.82rem;color:var(--ink-soft)">À bientôt chez BANGS</p>
       <button class="btn-primary" id="btn-success" style="margin-top:1.5rem">Retour à l'accueil</button>
-      <button onclick="showPage('reviews')" style="background:none;border:1px solid #000000;color:#111111;padding:.8rem 1.5rem;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.75rem;letter-spacing:.1em;margin-top:.8rem;width:100%">⭐ Laisser un avis</button>
+      <button onclick="showPage('reviews')" class="lux-review-link">Partager votre expérience</button>
     </div>
   </div>
 </div>
@@ -2765,18 +3156,20 @@ function renderServicesBanner() {
   const isLong = totalMins > 90; // Plus de 2 slots
   
   banner.style.display = 'block';
-  banner.style.background = isLong ? '#7f1d1d' : '#111111';
-  banner.style.borderLeft = isLong ? '3px solid #fca5a5' : '3px solid #ffffff';
+  banner.style.background = isLong ? '#5c1f1a' : 'linear-gradient(120deg, #15140f, #221f17)';
+  banner.style.borderLeft = isLong ? '3px solid #e8a0a0' : '3px solid #e0c989';
+  banner.style.borderRadius = '14px';
+  banner.style.boxShadow = '0 8px 24px rgba(0,0,0,.18)';
   banner.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center">
       <div>
-        <div style="font-size:.7rem;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:.1em">Sélection</div>
-        <div style="font-size:.82rem;font-weight:600;color:#ffffff">${names}</div>
-        ${isLong ? `<div style="font-size:.7rem;color:#fca5a5;margin-top:.3rem">⚠️ Durée longue — confirmez avec le salon</div>` : ''}
+        <div style="font-size:.56rem;color:rgba(232,217,176,.6);text-transform:uppercase;letter-spacing:.24em">Sélection</div>
+        <div style="font-size:.85rem;font-weight:600;color:#f5f1e6">${names}</div>
+        ${isLong ? `<div style="font-size:.7rem;color:#e8a0a0;margin-top:.3rem">⚠️ Durée longue — confirmez avec le salon</div>` : ''}
       </div>
       <div style="text-align:right">
-        <div style="font-size:.7rem;color:rgba(255,255,255,0.5)">Durée totale</div>
-        <div style="font-size:.9rem;font-weight:700;color:${isLong ? '#fca5a5' : '#ffffff'}">⏱ ${durStr}</div>
+        <div style="font-size:.56rem;color:rgba(232,217,176,.6);letter-spacing:.14em;text-transform:uppercase">Durée totale</div>
+        <div style="font-size:.95rem;font-weight:700;color:${isLong ? '#e8a0a0' : '#e0c989'}">⏱ ${durStr}</div>
       </div>
     </div>
   `;
@@ -3257,33 +3650,33 @@ async function confirmBooking() {
     btn.textContent = '✓ Confirmer le rendez-vous';
   } else {
     // Show success details
+    const tickNo = insertData?.daily_ticket || insertData?.id || '—';
+    const evTitle = 'BANGS — ' + state.selectedBarber?.name;
+    const evDate = state.selectedDate;
+    const evTime = state.selectedTime;
+    const evDur = (getTotalDuration() || 45);
+    const evDt = new Date(evDate + 'T' + evTime + ':00');
+    const evEnd = new Date(evDt.getTime() + evDur * 60000);
+    const pad2 = n => String(n).padStart(2, '0');
+    const icsDate = d => d.getFullYear() + pad2(d.getMonth()+1) + pad2(d.getDate()) + 'T' + pad2(d.getHours()) + pad2(d.getMinutes()) + '00';
+    const ics = 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//BANGS//FR\r\nBEGIN:VEVENT\r\nUID:' + Date.now() + '@bangs\r\nDTSTAMP:' + icsDate(new Date()) + '\r\nDTSTART:' + icsDate(evDt) + '\r\nDTEND:' + icsDate(evEnd) + '\r\nSUMMARY:' + evTitle + '\r\nDESCRIPTION:' + state.selectedServices.map(s=>s.name).join(' + ') + '\r\nEND:VEVENT\r\nEND:VCALENDAR';
     document.getElementById('success-details').innerHTML = `
-      <div style="text-align:center;margin-bottom:1rem;padding:.8rem;background:rgba(0,0,0,0.05);border:1px solid rgba(0,0,0,0.15)">
-        <div style="font-size:.6rem;letter-spacing:.3em;color:rgba(0,0,0,0.4);text-transform:uppercase">Votre ticket</div>
-        <div style="font-family:'Playfair Display',serif;font-size:2.5rem;color:#111111;font-weight:700">#${insertData?.daily_ticket || insertData?.id || '—'}</div>
-        <div style="font-size:.7rem;color:rgba(0,0,0,0.4)">Montrez ce numéro au barbier</div>
-      </div>
-      <div id="notif-btn-wrap" style="margin-bottom:1rem">
-        <button onclick="activateAlerts()" style="width:100%;background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.4);color:#444444;padding:.8rem;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.8rem">
-          🔔 Activer les alertes — je veux être notifié quand c'est mon tour
-        </button>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:.6rem">
-        <div style="display:flex;justify-content:space-between">
-          <span style="font-size:.65rem;color:rgba(0,0,0,0.4);text-transform:uppercase;letter-spacing:.1em">Coiffeur</span>
-          <span style="font-weight:600;color:#000000">${state.selectedBarber?.name}</span>
+      <div class="lux-success-card">
+        <div class="lux-success-head">
+          <div class="lux-success-tick">#${tickNo}</div>
+          <div class="lux-success-tick-lbl">Votre ticket</div>
+          <p class="lux-success-note">Montrez ce numéro au barbier</p>
         </div>
-        <div style="display:flex;justify-content:space-between">
-          <span style="font-size:.65rem;color:rgba(0,0,0,0.4);text-transform:uppercase;letter-spacing:.1em">Service</span>
-          <span style="font-weight:600">${state.selectedServices.map(s=>s.name).join(' + ')}</span>
+        <div class="lux-success-divider"></div>
+        <div class="lux-success-rows">
+          <div class="lux-success-row"><span>Coiffeur</span><b>${state.selectedBarber?.name}</b></div>
+          <div class="lux-success-row"><span>Service</span><b>${state.selectedServices.map(s=>s.name).join(' + ')}</b></div>
+          <div class="lux-success-row"><span>Date</span><b>${formatDate(state.selectedDate)}</b></div>
+          <div class="lux-success-row"><span>Heure</span><b>${state.selectedTime}</b></div>
         </div>
-        <div style="display:flex;justify-content:space-between">
-          <span style="font-size:.65rem;color:rgba(0,0,0,0.4);text-transform:uppercase;letter-spacing:.1em">Date</span>
-          <span style="font-weight:600">${formatDate(state.selectedDate)}</span>
-        </div>
-        <div style="display:flex;justify-content:space-between">
-          <span style="font-size:.65rem;color:rgba(0,0,0,0.4);text-transform:uppercase;letter-spacing:.1em">Heure</span>
-          <span style="font-weight:600;color:#000000">${state.selectedTime}</span>
+        <a class="lux-cal-btn" href="data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}" download="bangs-rdv.ics">＋ Ajouter au calendrier</a>
+        <div id="notif-btn-wrap" style="margin-bottom:.6rem">
+          <button onclick="activateAlerts()" class="lux-alert-btn">🔔 Activer les alertes — prévenez-moi quand c'est mon tour</button>
         </div>
       </div>
     `;
@@ -3357,7 +3750,7 @@ function setRating(n) {
   selectedRating = n;
   document.querySelectorAll('#star-picker span').forEach((s, i) => {
     s.textContent = i < n ? '★' : '☆';
-    s.style.color = i < n ? '#000000' : 'rgba(0,0,0,0.3)';
+    s.classList.toggle('on', i < n);
   });
 }
 
@@ -3372,7 +3765,7 @@ async function loadReviews() {
     <div class="review-card">
       <div class="review-header">
         <span class="review-author">${r.client_name}</span>
-        <span class="review-stars">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</span>
+        <span class="review-stars" style="color:var(--gold-deep)">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</span>
       </div>
       ${r.barber ? `<div class="review-barber">💈 ${r.barber}</div>` : ''}
       ${r.comment ? `<div class="review-comment">${r.comment}</div>` : ''}
