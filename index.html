@@ -2926,7 +2926,7 @@ html.intro-live .hp-mask .hp-st-line{ transform:translateY(112%); }
         </div>
       </div>
       <button id="btn-add-ch" style="background:rgba(128,207,255,0.1);border:1px solid rgba(128,207,255,0.3);color:#80cfff;padding:.9rem;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.8rem">+ Appliquer</button>
-      <div style="font-size:.65rem;color:rgba(0,0,0,0.3);padding:.3rem .2rem">💡 Vous pouvez appliquer la même plage de blocage sur plusieurs jours. Exemple: du 21 au 25, bloquer 10:00 pour Younes.</div>
+      <div style="font-size:.65rem;color:rgba(0,0,0,0.3);padding:.3rem .2rem">💡 Vous pouvez appliquer la même plage de blocage sur plusieurs jours. Exemple: du 21 au 25, bloquer 10:00 pour .</div>
       <div id="ch-list" style="display:flex;flex-direction:column;gap:.5rem"></div>
     </div>
   </div>
@@ -2950,7 +2950,7 @@ html.intro-live .hp-mask .hp-st-line{ transform:translateY(112%); }
         <label class="form-label">Coiffeur</label>
         <select class="form-input" id="rev-barber">
           <option value="">Choisir...</option>
-          <option>Younes</option>
+          <option></option>
           <option>Mohamed</option>
           <option>Nadir</option>
           <option>Islem</option>
@@ -3141,7 +3141,7 @@ let SERVICES = [
 
 // ── BARBERS ──
 let BARBERS = [
-  { id:1, name:'Younes', emoji:'💈', photo:'https://i.ibb.co/TM7bCGmD/5888968061031747260-1.jpg', instagram:'barber_bangs_dz', speciality:'Dégradé & Barbe' },
+  { id:1, name:'', emoji:'💈', photo:'https://i.ibb.co/TM7bCGmD/5888968061031747260-1.jpg', instagram:'barber_bangs_dz', speciality:'Dégradé & Barbe' },
   { id:2, name:'Mohamed', emoji:'✂️', photo:'https://i.ibb.co/gZySDM6R/5888968061031747259.jpg', instagram:'barber_bangs_dz', speciality:'Wolf Cut & Fade' },
   { id:3, name:'Nadir', emoji:'🪒', photo:null, instagram:'barber_bangs_dz', speciality:'Low Fade & Coupe' },
   { id:4, name:'Islem', emoji:'⭐', photo:'https://i.ibb.co/vCsBNq5k/5888968061031747258.jpg', instagram:'barber_bangs_dz', speciality:'Coupe & Soin' },
@@ -3155,7 +3155,7 @@ const ALL_SLOTS = [
 ];
 
 const BARBER_SLOT_EXCEPTIONS = {
-  Younes: { minBlockedSlot: '18:45' },
+  Younes: { minBlockedSlot: '19:30' },
 };
 
 function filterSlotsForBarber(slotList, barberName) {
