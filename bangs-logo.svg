@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 470" role="img" aria-label="BANGS Barber Club">
+  <!-- Hand-drawn crown -->
+  <g fill="#000000">
+    <path d="M568 104 L546 50 C543.5 43.5 549 39.5 554 43 L584 66 L604 33 C607 27.5 615 27.5 618 33 L638 66 L668 43 C673 39.5 678.5 43.5 676 50 L654 104 Z"/>
+    <circle cx="551" cy="38" r="5.5"/>
+    <circle cx="611" cy="24" r="6.5"/>
+    <circle cx="671" cy="38" r="5.5"/>
+  </g>
+  <path fill="#000000" d="M611 72 L622 83 L611 94 L600 83 Z"/>
+
+  <!-- Brush lettering: BANGS -->
+  <g fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round">
+    <!-- B -->
+    <path d="M162 136 C155 192 154 250 164 296" stroke-width="42"/>
+    <path d="M160 150 C232 130 272 168 246 202 C235 216 214 222 166 214" stroke-width="37"/>
+    <path d="M166 212 C244 198 288 248 254 283 C232 305 194 304 170 284" stroke-width="37"/>
+    <!-- A -->
+    <path d="M366 300 L438 126" stroke-width="40"/>
+    <path d="M440 124 L509 300" stroke-width="36"/>
+    <path d="M397 233 L479 229" stroke-width="27"/>
+    <!-- N -->
+    <path d="M570 298 L574 128" stroke-width="42"/>
+    <path d="M576 130 L688 296" stroke-width="38"/>
+    <path d="M690 298 L686 128" stroke-width="42"/>
+    <!-- G -->
+    <path d="M868 152 C854 120 800 110 772 132 C740 157 735 224 760 264 C788 306 856 302 872 256" stroke-width="38"/>
+    <path d="M872 256 L872 216" stroke-width="37"/>
+    <path d="M872 216 L818 214" stroke-width="29"/>
+    <!-- S -->
+    <path d="M1038 150 C1022 114 962 116 955 158 C949 192 1042 196 1048 232 C1054 274 986 286 958 254" stroke-width="38"/>
+  </g>
+
+  <!-- subtle brush shadow pass -->
+  <g fill="none" stroke="#000000" opacity="0.14" stroke-linecap="round" transform="translate(4 6)">
+    <path d="M366 300 L438 126" stroke-width="10"/>
+    <path d="M576 130 L688 296" stroke-width="10"/>
+    <path d="M1038 150 C1022 114 962 116 955 158 C949 192 1042 196 1048 232 C1054 274 986 286 958 254" stroke-width="10"/>
+  </g>
+
+  <!-- Brush underline swash -->
+  <path fill="#000000" d="M150 340 C330 356 640 360 986 336 C998 335.2 1001 347 990 349.5 C652 374 330 370 144 352.5 C134 351.5 140 339 150 340 Z"/>
+
+  <!-- BARBER CLUB -->
+  <text x="617" y="424" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="27" font-weight="500" letter-spacing="15" fill="#000000" text-anchor="middle">BARBER CLUB</text>
+</svg>

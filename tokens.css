@@ -1,0 +1,81 @@
+/* ============================================================
+   BANGS · tokens.css — single source of design truth
+   Apple-minimal system: black / dark surface / light surface,
+   ONE accent (#0a84ff), Geist, fixed type · spacing · radius
+   scales, restrained motion.
+   ============================================================ */
+
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5.3.0/files/geist-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  /* Color palette — nothing else is allowed on a BANGS surface */
+  --c-black: #000000;
+  --c-surface-dark: #1c1c1e;
+  --c-bg: #fbfbfd;
+  --c-text-light: #f5f5f7;
+  --c-text: #1d1d1f;
+  --c-accent: #0a84ff;
+  --c-neutral-2: #a1a1a6;
+  --c-neutral-3: #6e6e73;
+
+  /* Derived neutrals (from #000 / #fff) — declared once, reused everywhere */
+  --hairline: rgba(0, 0, 0, 0.10);
+  --hairline-soft: rgba(0, 0, 0, 0.06);
+  --hairline-dark: rgba(255, 255, 255, 0.14);
+  --text-on-dark-secondary: rgba(245, 245, 247, 0.62);
+  --text-on-dark-faint: rgba(245, 245, 247, 0.42);
+  --accent-dim: rgba(10, 132, 255, 0.12);
+
+  /* Typography — Geist only, weights 400/500/600 */
+  --font-body: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --fs-13: 13px;
+  --fs-15: 15px;
+  --fs-17: 17px;
+  --fs-22: 22px;
+  --fs-36: 36px;
+  --fs-56: 56px;
+  --fs-88: 88px;
+  --tracking-tight: -0.03em;
+  --tracking-tighter: -0.045em;
+
+  /* Spacing scale — 4 / 8 / 12 / 16 / 24 / 32 / 48 / 64 */
+  --s-4: 4px;
+  --s-8: 8px;
+  --s-12: 12px;
+  --s-16: 16px;
+  --s-24: 24px;
+  --s-32: 32px;
+  --s-48: 48px;
+  --s-64: 64px;
+
+  /* Radius scale — 12 / 20 / 28 / pill */
+  --r-12: 12px;
+  --r-20: 20px;
+  --r-28: 28px;
+  --r-pill: 980px;
+
+  /* Motion */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-micro: 150ms;
+  --dur-fast: 200ms;
+  --dur: 350ms;
+  --dur-slow: 500ms;
+  --spring-stiffness: 300;
+  --spring-damping: 30;
+
+  /* Elevation — the maximum allowed shadow */
+  --shadow-max: 0 1px 2px rgba(0, 0, 0, 0.08);
+
+  /* Chrome helpers */
+  --nav-blur: saturate(180%) blur(20px);
+  --touch-min: 44px;
+}
